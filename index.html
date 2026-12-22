@@ -1,0 +1,2692 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>GAME DEV STUDIO 1980 (v13) — 실제 역사 게임 제작 & M&A 아틀리에</title>
+<style>
+  :root {
+    --bg: #F1F5F9;
+    --surface: #FFFFFF;
+    --soft: #F8FAFC;
+    --border: #CBD5E1;
+    --border-light: #E2E8F0;
+    --ink: #0F172A;
+    --ink-2: #475569;
+    --muted: #64748B;
+
+    --brand: #4F46E5;
+    --brand-hover: #4338CA;
+    --brand-soft: #EEF2FF;
+
+    --ok: #059669;
+    --ok-soft: #ECFDF5;
+    --warn: #D97706;
+    --warn-soft: #FFFBEB;
+    --rose: #E11D48;
+    --rose-soft: #FFF1F2;
+    --cyan: #0284C7;
+    --cyan-soft: #F0F9FF;
+
+    --radius: 14px;
+    --radius-sm: 10px;
+    --shadow: 0 2px 10px rgba(15, 23, 42, 0.05);
+    --shadow-md: 0 10px 28px rgba(15, 23, 42, 0.09);
+    --font: 'Pretendard Variable', 'Apple SD Gothic Neo', 'Malgun Gothic', 'Noto Sans KR', system-ui, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--ink-2);
+    font-family: var(--font); font-size: 14.5px; line-height: 1.5;
+    min-height: 100vh; overflow-x: hidden;
+  }
+  button, input, textarea, select { font-family: inherit; font-size: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: none; }
+  .num { font-variant-numeric: tabular-nums; }
+
+  /* CRITICAL ICON SIZE FIX */
+  .ico {
+    width: 22px; height: 22px; flex: 0 0 22px;
+    font-size: 16px; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  svg { width: 18px; height: 18px; max-width: 18px; max-height: 18px; display: block; flex-shrink: 0; }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    padding: 8px 14px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    font-weight: 700; font-size: 13.5px; white-space: nowrap;
+    transition: background 0.14s, border-color 0.14s, transform 0.06s;
+  }
+  .btn:hover { background: var(--soft); border-color: #94A3B8; }
+  .btn:active { transform: translateY(1px); }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-sm { padding: 6px 10px; font-size: 13.5px; }
+  .btn-brand { background: var(--brand); border-color: var(--brand); color: #FFFFFF; }
+  .btn-brand:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+  .btn-ok { background: var(--ok); border-color: var(--ok); color: #FFFFFF; }
+  .btn-ok:hover { background: #047857; border-color: #047857; }
+  .btn-rose { background: var(--rose-soft); border-color: var(--border); color: var(--rose); }
+  .btn-launch {
+    width: 100%; padding: 13px 18px; font-size: 15.5px; font-weight: 800;
+    background: var(--brand); border-color: var(--brand); color: #FFFFFF;
+    box-shadow: 0 4px 14px rgba(79, 70, 229, 0.28);
+  }
+  .btn-launch:hover { background: var(--brand-hover); }
+
+  /* Top Sticky Header */
+  .hud {
+    position: sticky; top: 0; z-index: 60;
+    background: rgba(16, 16, 19, 0.96); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--border);
+  }
+  .hud-top {
+    max-width: 1400px; margin: 0 auto; padding: 10px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap;
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 14px; }
+  .brand-logo { font-size: 16.5px; font-weight: 900; color: var(--ink); letter-spacing: -0.02em; }
+  .date-box { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 800; color: var(--ink); }
+  .pause-pill {
+    font-size: 13px; font-weight: 700; color: var(--warn);
+    background: var(--warn-soft); border: 1px solid var(--border);
+    padding: 2px 7px; border-radius: 999px;
+  }
+  .spd-group {
+    display: inline-flex; align-items: center; gap: 3px;
+    background: var(--soft); border: 1px solid var(--border-light);
+    padding: 3px; border-radius: 10px;
+  }
+  .spd-btn {
+    padding: 5px 10px; border-radius: 7px; font-size: 13.5px; font-weight: 700; color: var(--muted);
+  }
+  .spd-btn:hover { color: var(--ink); }
+  .spd-btn.active { background: var(--surface); color: var(--brand); box-shadow: 0 1px 3px rgba(15,23,42,0.1); }
+
+  .metrics { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 5px 11px; border-radius: 999px;
+    background: var(--soft); border: 1px solid var(--border-light);
+    font-size: 13px; font-weight: 700; color: var(--ink);
+  }
+  .pill.cash { background: var(--ok-soft); border-color: var(--border); color: #5EE0AD; }
+  .pill.tier { background: var(--brand-soft); border-color: var(--border); color: #A9C8FF; }
+
+  .hud-nav {
+    max-width: 1400px; margin: 0 auto; padding: 0 20px 8px;
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tab-btn {
+    padding: 8px 14px; border-radius: var(--radius-sm);
+    font-size: 13.5px; font-weight: 700; color: var(--ink-2);
+    border: 1px solid transparent; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .tab-btn:hover { background: var(--soft); color: var(--ink); }
+  .tab-btn.active { background: var(--brand-soft); color: var(--brand); border-color: var(--border); }
+  .tab-cnt {
+    font-size: 13px; font-weight: 800; padding: 1px 6px; border-radius: 999px;
+    background: var(--border-light); color: var(--ink);
+  }
+  .tab-btn.active .tab-cnt { background: var(--brand); color: #FFF; }
+  .month-bar { height: 4px; width: 100%; background: var(--border-light); overflow: hidden; }
+  .month-bar > i { display: block; height: 100%; width: 0%; background: var(--brand); transition: width 0.18s linear; }
+
+  /* Layout */
+  .main { max-width: 1400px; margin: 18px auto 60px; padding: 0 20px; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow);
+    padding: 20px 22px; margin-bottom: 18px;
+  }
+  .card-head {
+    display: flex; align-items: flex-start; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap; margin-bottom: 14px;
+  }
+  .card-title { margin: 0 0 2px; font-size: 17px; font-weight: 800; color: var(--ink); }
+  .card-sub { margin: 0; font-size: 13px; color: var(--muted); }
+
+  .create-grid {
+    display: grid; grid-template-columns: minmax(0, 1.38fr) minmax(330px, 0.92fr);
+    gap: 20px; align-items: start;
+  }
+  @media (max-width: 1024px) {
+    .create-grid { grid-template-columns: 1fr; }
+    .sticky-col { position: static !important; }
+  }
+  .sticky-col { position: sticky; top: 124px; }
+
+  .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; align-items: start; }
+  @media (max-width: 960px) { .two-col { grid-template-columns: 1fr; } }
+
+  /* Form Elements */
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  .label {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13.5px; font-weight: 800; color: var(--ink); margin-bottom: 6px;
+  }
+  .help { font-size: 13.5px; color: var(--muted); margin-top: 4px; }
+  .inp, .ta, .sel {
+    width: 100%; padding: 10px 12px; border-radius: var(--radius-sm);
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    font-size: 14px; outline: none; transition: border-color 0.14s, box-shadow 0.14s;
+  }
+  .inp:focus, .ta:focus, .sel:focus {
+    border-color: var(--brand); box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.12);
+  }
+  .ta { min-height: 92px; resize: vertical; line-height: 1.55; }
+
+  /* Badges */
+  .badge {
+    display: inline-flex; align-items: center; gap: 4px;
+    padding: 3px 9px; border-radius: 999px; font-size: 13.5px; font-weight: 700;
+    background: var(--soft); color: var(--ink-2); border: 1px solid var(--border-light);
+    white-space: nowrap;
+  }
+  .b-ok { background: var(--ok-soft); color: #5EE0AD; border-color: var(--border); }
+  .b-warn { background: var(--warn-soft); color: #FFC766; border-color: var(--border); }
+  .b-rose { background: var(--rose-soft); color: #FF8FA0; border-color: var(--border); }
+  .b-brand { background: var(--brand-soft); color: #A9C8FF; border-color: var(--border); }
+  .b-cyan { background: var(--cyan-soft); color: #7FD0FA; border-color: var(--border); }
+
+  /* Fixed Compact Genre Grid */
+  .genre-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(122px, 1fr));
+    gap: 8px; padding: 0;
+  }
+  .genre-btn {
+    min-height: 44px; padding: 8px 10px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--ink);
+    display: flex; align-items: center; gap: 8px;
+    font-size: 13px; font-weight: 600; text-align: left;
+    transition: all 0.12s;
+  }
+  .genre-btn:hover { border-color: var(--brand); background: var(--soft); }
+  .genre-btn.is-main { background: var(--brand); border-color: var(--brand); color: #FFFFFF; font-weight: 700; }
+  .genre-btn.is-sub { background: var(--brand-soft); border-color: var(--brand); color: var(--brand); font-weight: 700; }
+
+  /* Console Cards */
+  .con-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 8px; }
+  .con-btn {
+    text-align: left; padding: 10px 12px; border-radius: 10px;
+    border: 1px solid var(--border); background: var(--surface);
+    display: flex; flex-direction: column; gap: 3px;
+  }
+  .con-btn:hover { border-color: var(--brand); background: var(--soft); }
+  .con-btn.selected { border-color: var(--brand); background: var(--brand-soft); box-shadow: 0 0 0 1px var(--brand); }
+  .con-btn.retired { opacity: 0.55; background: var(--soft); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+  /* Live Poster Preview */
+  .poster-drop {
+    max-width: 315px; margin: 0 auto 10px;
+    border-radius: 10px; overflow: hidden;
+    border: 2px solid var(--border);
+    box-shadow: var(--shadow-md);
+    background: #0F172A; position: relative;
+    transition: border-color 0.15s;
+  }
+  .poster-drop.dragover { border-color: var(--brand); border-style: dashed; }
+  #livePoster { width: 100%; height: auto; display: block; }
+
+  .ind-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0; }
+  .ind-box {
+    padding: 8px 6px; border-radius: 9px;
+    background: var(--soft); border: 1px solid var(--border-light); text-align: center;
+  }
+  .ind-l { font-size: 13px; color: var(--muted); font-weight: 700; }
+  .ind-v { font-size: 13.5px; color: var(--ink); font-weight: 800; margin-top: 2px; }
+
+  /* Chart Table */
+  .tbl { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+  .tbl th { text-align: left; padding: 9px 8px; font-size: 13.5px; color: var(--muted); border-bottom: 1px solid var(--border); font-weight: 700; }
+  .tbl td { padding: 10px 8px; border-bottom: 1px solid var(--border-light); color: var(--ink); vertical-align: middle; }
+  .tbl tr.clickable { cursor: pointer; }
+  .tbl tr.clickable:hover td { background: var(--soft); }
+  .tbl tr.is-player td { background: var(--brand-soft); font-weight: 800; }
+
+  /* M&A Studio Grid */
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm);
+    padding: 14px 16px; box-shadow: var(--shadow);
+  }
+  .kpi-l { font-size: 13.5px; font-weight: 700; color: var(--muted); }
+  .kpi-v { font-size: 20px; font-weight: 900; color: var(--ink); margin-top: 2px; }
+
+  .studio-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(310px, 1fr)); gap: 14px; }
+  .studio-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; display: flex; flex-direction: column; gap: 10px; box-shadow: var(--shadow);
+  }
+  .studio-card.owned { border-color: #6EE7B7; background: var(--ok-soft); }
+  .studio-card.stake { border-color: #93C5FD; background: var(--brand-soft); }
+  .studio-card.discount { border-color: #FCD34D; }
+
+  /* Engine Modules */
+  .mod-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  @media (max-width: 820px) { .mod-grid { grid-template-columns: 1fr; } }
+  .mod-card {
+    padding: 16px; border-radius: var(--radius-sm); border: 1px solid var(--border);
+    background: var(--surface); display: flex; flex-direction: column; justify-content: space-between; gap: 10px;
+  }
+  .bar-bg { height: 7px; background: var(--border-light); border-radius: 999px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--brand); border-radius: 999px; }
+
+  /* Archive Grid */
+  .arc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(235px, 1fr)); gap: 16px; }
+  .arc-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    overflow: hidden; box-shadow: var(--shadow); display: flex; flex-direction: column;
+  }
+  .arc-cv { width: 100%; aspect-ratio: 3/4.1; display: block; cursor: pointer; background: #0F172A; }
+  .trophy-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  .trophy-item {
+    padding: 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-light);
+    background: var(--soft); opacity: 0.62;
+  }
+  .trophy-item.on { opacity: 1; background: var(--warn-soft); border-color: var(--border); }
+
+  /* Modals */
+  .overlay {
+    position: fixed; inset: 0; z-index: 120;
+    background: rgba(15, 23, 42, 0.56); backdrop-filter: blur(3px);
+    display: none; align-items: center; justify-content: center; padding: 18px; overflow-y: auto;
+  }
+  .overlay.open { display: flex; }
+  .modal {
+    width: 100%; max-width: 660px; max-height: 92vh; overflow-y: auto;
+    background: var(--surface); border-radius: 16px; border: 1px solid var(--border);
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.25); padding: 24px;
+  }
+  .modal.wide { max-width: 1060px; }
+
+  .critics-grid { display: grid; grid-template-columns: repeat(5, minmax(0,1fr)); gap: 10px; margin: 16px 0; }
+  @media (max-width: 1024px) { .critics-grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 640px) { .critics-grid { grid-template-columns: 1fr; } }
+
+  .flip-card { perspective: 1000px; min-height: 235px; cursor: pointer; }
+  .flip-inner {
+    position: relative; width: 100%; height: 100%; min-height: 235px;
+    transform-style: preserve-3d; transition: transform 0.5s cubic-bezier(0.22,1,0.36,1);
+  }
+  .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+  .flip-face {
+    position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden;
+    border-radius: 12px; padding: 13px; border: 1px solid var(--border); display: flex; flex-direction: column;
+  }
+  .flip-back { background: #1E293B; color: #FFFFFF; align-items: center; justify-content: center; text-align: center; gap: 6px; }
+  .flip-front { transform: rotateY(180deg); background: var(--surface); justify-content: flex-start; overflow-y: auto; }
+
+  /* Toast */
+  .toasts {
+    position: fixed; bottom: 18px; right: 18px; z-index: 200;
+    display: flex; flex-direction: column; gap: 8px; max-width: 340px; pointer-events: none;
+  }
+  .toast {
+    padding: 11px 15px; border-radius: 10px; background: #34343F; color: #FFF;
+    font-size: 13px; font-weight: 700; box-shadow: 0 8px 20px rgba(15,23,42,0.22);
+    animation: fadeUp 0.2s ease;
+  }
+  .toast.good { background: #065F46; }
+  .toast.warn { background: #92400E; }
+  @keyframes fadeUp { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== 다크 가독성 테마 ===== */
+  :root {
+    color-scheme: dark;
+    --bg:#101013; --surface:#1C1C21; --soft:#27272E; --border:#3D3D48; --border-light:#303038;
+    --ink:#FFFFFF; --ink-2:#DCDCE3; --muted:#A6A6B3;
+    --brand:#2F7CF0; --brand-hover:#1F68D6; --brand-soft:#182C4E;
+    --ok:#0A8A60; --ok-soft:#10291F; --warn:#F5A623; --warn-soft:#2E2410;
+    --rose:#FF6B81; --rose-soft:#351922; --cyan:#38BDF8; --cyan-soft:#10283A;
+    --radius:20px; --radius-sm:12px; --shadow:none; --shadow-md:none;
+  }
+  html, body { font-size:16px; line-height:1.6; word-break:keep-all; }
+  .hud-top, .hud-nav, .main { max-width:860px; }
+  .main { padding:0 16px 110px; }
+  .hud-nav { padding:0 16px 8px; }
+  #hudSubNote { display:none; }
+  .tabs { width:100%; flex-wrap:nowrap; overflow-x:auto; }
+  .tab-btn { flex:1 0 auto; justify-content:center; font-size:14.5px; padding:10px; }
+  .tab-btn.active, .spd-btn.active { background:var(--brand); border-color:var(--brand); color:#fff; }
+  .tab-btn.active .tab-cnt { background:#fff; color:#14366B; }
+  .create-grid, .two-col { grid-template-columns:minmax(0,1fr); }
+  .sticky-col { position:static; }
+  .card { padding:24px; margin-bottom:12px; border-color:var(--border-light); }
+  .card-title { font-size:21px; margin-bottom:4px; }
+  .card-sub { font-size:14.5px; }
+  .field { margin-bottom:28px; }
+  .label { font-size:16px; margin-bottom:10px; }
+  .help { font-size:13.5px; margin-top:8px; }
+  .btn { font-size:15px; }
+  .inp, .ta, .sel { font-size:16px; padding:14px; background:var(--soft); }
+  ::placeholder { color:#8E8E9B; }
+  :focus-visible { outline:3px solid #8AB8FF; outline-offset:2px; }
+  .genre-grid { grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); }
+  .genre-btn { min-height:56px; padding:10px 12px; border-radius:14px; font-size:15px; background:var(--soft); }
+  .genre-btn .ico { font-size:20px; }
+  .genre-btn.is-main, .genre-btn.is-main:hover { background:var(--brand); border-color:var(--brand); color:#fff; }
+  .genre-btn.is-sub, .genre-btn.is-sub:hover { background:var(--brand-soft); border:2px solid #6AA6FF; color:#fff; }
+  .genre-btn.is-main::after, .genre-btn.is-sub::after { margin-left:auto; font-size:13px; white-space:nowrap; }
+  .genre-btn.is-main::after { content:'메인'; }
+  .genre-btn.is-sub::after { content:'보조'; }
+  .con-btn { background:var(--soft); padding:14px; }
+  .con-btn.selected { background:var(--brand-soft); box-shadow:0 0 0 2px #6AA6FF; }
+  #rivalModal > div { max-width:480px; }
+  .rm-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:14px; }
+  .rm-tile { background:var(--soft); border-radius:14px; padding:14px; display:grid; gap:4px; color:var(--ink); }
+  .rm-tile small { color:var(--muted); font-size:13.5px; }
+  .rm-tile .big { font-size:26px; }
+  #techBox h3 { color:var(--ink); font-size:16px; margin:18px 0 4px; }
+  .tk { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--border-light); }
+  .tk span { display:grid; color:var(--ink); } .tk small { color:var(--muted); }
+  .card:has(#engModGrid) { display:none; }
+  #hireBox h3 { color:var(--ink); font-size:16px; margin:18px 0 4px; }
+  #btnCompany { padding:0; display:block; text-align:left; line-height:1.3; }
+  .brand-sub { font-size:11.5px; color:var(--muted); font-weight:700; letter-spacing:.04em; }
+  .tbl small { display:block; color:var(--muted); font-size:12.5px; font-weight:500; }
+  .tbl td.num { white-space:nowrap; }
+  .comp-sum { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+
+  /* ===== v12 가독성 ===== */
+  .hud-top { padding:10px 16px; gap:8px; }
+  .brand-wrap { width:100%; justify-content:space-between; }
+  .date-box { font-size:19px; font-weight:900; background:var(--soft); border:1px solid var(--border); border-radius:12px; padding:3px 14px; white-space:nowrap; }
+  .metrics { width:100%; }
+  .pill { font-size:14px; }
+  .pill.cash { font-size:18px; font-weight:900; }
+  #btnSound { margin-left:auto; }
+  .metrics { flex-wrap:nowrap; }
+  .metrics .pill { white-space:nowrap; }
+  .metrics .pill.tier { display:block; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  #btnSound { flex:none; }
+  .main { margin-top:12px; padding-bottom:210px; }
+  .dock { position:fixed; left:0; right:0; bottom:0; z-index:60; background:#17171B; border-top:1px solid var(--border); padding:8px 12px calc(6px + env(safe-area-inset-bottom,0px)); }
+  .dock-in { max-width:828px; margin:0 auto; }
+  .dock-actions { display:flex; gap:8px; margin-bottom:6px; }
+  .dock-actions .btn { flex:1; width:auto; min-height:54px; padding:6px 8px; font-size:17px; font-weight:900; border-radius:14px; white-space:normal; line-height:1.25; box-shadow:none; }
+  #btnNextMonth, #btnNextMonth:hover { background:#F5A623; border-color:#F5A623; color:#1A1200; }
+  .dock .tabs { flex-wrap:nowrap; overflow:visible; gap:4px; }
+  .dock .tab-btn { flex:1 1 0; min-width:0; flex-direction:column; gap:0; padding:5px 2px; font-size:12.5px; white-space:nowrap; }
+  .tab-cnt { display:none; }
+  .toasts { top:10px; bottom:auto; left:12px; right:12px; max-width:420px; margin:0 auto; }
+
+  .rk { display:grid; grid-template-columns:36px minmax(0,1fr) auto; gap:10px; align-items:center; width:100%; text-align:left; padding:12px 10px; margin-bottom:6px; border-radius:14px; background:var(--soft); border:2px solid transparent; }
+  .rk.me { background:var(--brand-soft); border-color:#6AA6FF; }
+  .rk-no { font-size:20px; font-weight:900; text-align:center; color:var(--ink); }
+  .rk-mid b { display:block; color:var(--ink); font-size:15.5px; line-height:1.35; }
+  .rk small { display:block; color:var(--muted); font-size:12.5px; }
+  .rk-val { text-align:right; }
+  .rk-val b { display:block; color:var(--ink); font-size:17px; white-space:nowrap; }
+  .rk-bar { display:block; height:6px; margin-top:5px; border-radius:99px; background:var(--border); overflow:hidden; }
+  .rk-bar i { display:block; height:100%; border-radius:99px; background:#8E8E9B; }
+  .rk.me .rk-bar i { background:#6AA6FF; }
+  .my-tag { display:inline-block; margin-right:5px; padding:0 6px; border-radius:6px; background:#6AA6FF; color:#08162E; font-size:11.5px; font-weight:900; vertical-align:2px; }
+
+  .sheet { position:fixed; left:12px; right:12px; bottom:calc(var(--dock-h,140px) + 8px); max-width:520px; max-height:44vh; overflow-y:auto; margin:0 auto; z-index:55; background:#25252D; border:1px solid #55555F; border-radius:18px; padding:12px 16px 14px; box-shadow:0 14px 40px rgba(0,0,0,.65); }
+  .sheet[hidden] { display:none; }
+  .sheet-head { display:flex; justify-content:space-between; align-items:center; color:var(--ink); font-size:16px; }
+  .sheet-head button { min-width:40px; min-height:36px; font-size:18px; color:var(--muted); }
+  .ms-cash { font-size:28px; font-weight:900; color:#5EE0AD; line-height:1.25; }
+  .ms-sub { font-size:13px; color:var(--muted); }
+  .sheet h4 { margin:12px 0 2px; font-size:13px; color:var(--muted); }
+  .ms-row { display:flex; justify-content:space-between; gap:10px; padding:5px 0; border-bottom:1px solid var(--border-light); color:var(--ink); font-size:14.5px; }
+  .ms-row b { white-space:nowrap; }
+  .up { color:#5EE0AD; } .down { color:#FF8FA0; }
+
+  summary { cursor:pointer; color:var(--ink); font-size:17px; font-weight:800; padding:4px 0; }
+  summary small { color:var(--muted); font-size:13px; font-weight:600; margin-left:6px; }
+  details[open] > summary { margin-bottom:12px; }
+  #techBox details { margin-top:14px; }
+  .flip-card, .flip-inner { min-height:140px; }
+
+  @media (max-width:600px) {
+    .card { padding:18px; }
+    .genre-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .genre-btn { position:relative; flex-direction:column; justify-content:center; gap:2px; min-height:68px; padding:8px 4px; text-align:center; font-size:13.5px; }
+    .genre-btn.is-main::after, .genre-btn.is-sub::after { position:absolute; top:3px; right:6px; margin:0; font-size:11px; }
+    .con-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .con-btn { padding:10px; }
+    .kpi-row { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    .kpi-card { padding:10px 12px; }
+    .kpi-v { font-size:18px; }
+  }
+
+  /* ===== v13 ===== */
+  .brand-wrap { gap:8px; }
+  .brand-id { flex:1; min-width:0; }
+  #btnCompany { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  #btnNewGame { flex:none; font-size:13px; }
+  .date-box { font-size:17px; padding:3px 10px; }
+  .date-box.paused::after { content:'⏸'; color:var(--warn); }
+  .spd-group { flex:none; }
+  .spd-btn { min-width:38px; min-height:34px; }
+  @media (max-width:360px) { .metrics { flex-wrap:wrap; } }
+</style>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+</head>
+<body>
+
+<div class="toasts" id="toastWrap"></div>
+
+<!-- ===================== HEADER ===================== -->
+<header class="hud">
+  <div class="hud-top">
+    <div class="brand-wrap">
+      <div class="brand-id">
+        <button type="button" class="brand-logo" id="btnCompany" title="회사 이름 바꾸기">🏢 내 회사</button>
+        <div class="brand-sub"><span id="hudTier">1인 작업실</span> · <span class="num" id="hudFans">팬 0</span></div>
+      </div>
+      <button type="button" class="btn btn-sm" id="btnNewGame">새 게임</button>
+      <div class="date-box num" id="hudDate">1980년 1월</div>
+    </div>
+    <div class="metrics">
+      <span class="pill cash num" id="hudCash">$75,000</span>
+      <div class="spd-group" role="group" aria-label="시간 속도">
+        <button type="button" class="spd-btn" data-spd="0" aria-label="일시정지">⏸</button>
+        <button type="button" class="spd-btn active" data-spd="1">1x</button>
+        <button type="button" class="spd-btn" data-spd="2">2x</button>
+        <button type="button" class="spd-btn" data-spd="4">4x</button>
+      </div>
+      <button type="button" class="btn btn-sm" id="btnSound">🔊</button>
+    </div>
+  </div>
+  <div class="month-bar"><i id="monthBarFill"></i></div>
+</header>
+
+<!-- ===================== MAIN ===================== -->
+<main class="main">
+
+  <!-- ========== TAB 1: 게임 만들기 ========== -->
+  <section class="panel active" id="panel-create">
+    <div class="create-grid">
+      <div>
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">새 게임 기획서</h2>
+              <p class="card-sub">제목·장르·시놉시스만 정하면 바로 1980~2026 실제 역사 차트에 도전할 수 있습니다.</p>
+            </div>
+            <div style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm" id="btnClearDraft">🧹 새로 쓰기</button>
+              <button type="button" class="btn btn-sm btn-brand" id="btnExample">✨ 예시 채워보기</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="inpTitle">① 게임 제목</label>
+            <input class="inp" id="inpTitle" type="text" maxlength="50" placeholder="예: 황혼의 기사단" />
+          </div>
+
+          <div class="field" id="ipRow" style="display:none;">
+            <label class="label" for="selIP">보유 IP 속편 선택 (선택 · 인수한 자회사/자작 IP)</label>
+            <select class="sel" id="selIP"></select>
+            <div class="help">보유 중인 명작 IP로 신작을 내면 기대감 보너스와 초동 판매량이 크게 상승합니다!</div>
+          </div>
+
+          <div class="field">
+            <div class="label">
+              <span>② 장르 선택 (메인 필수 + 보조 선택)</span>
+              <span class="badge b-brand" id="trendBadge">유행: 액션</span>
+            </div>
+            <div class="genre-grid" id="genreGrid"></div>
+          </div>
+
+          <div class="field">
+            <label class="label" for="inpSynopsis">
+              <span>③ 시놉시스</span>
+              <span class="num" style="font-size:13.5px;color:var(--muted);" id="synLen">0자</span>
+            </label>
+            <textarea class="ta" id="inpSynopsis" placeholder="예: 빗길 네온 도시에서 기억을 잃은 탐정이 단서를 추적하는 사이버펑크 액션. 하지만 밤이 되면 도시 자체가 적으로 변한다."></textarea>
+            <div class="help">표지는 시대·장르마다 달라지고, 시놉시스를 바꾸면 구도도 바뀝니다.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2 class="card-title">④ 게임기 · 엔진 · 크리에이터</h2>
+              <p class="card-sub">현재 연도에 출시된 실제 기기와 거장들만 표시됩니다.</p>
+            </div>
+            <button type="button" class="btn btn-sm" id="btnToggleCons">전체 기기 보기</button>
+          </div>
+
+          <div class="field">
+            <div class="label">출시 게임기 (최소 1종)</div>
+            <div class="con-grid" id="consoleGrid"></div>
+          </div>
+
+          <div class="field">
+            <div class="label">
+              <span>사용할 엔진</span>
+              <button type="button" class="btn btn-sm" id="btnGoEng">엔진 연구소 →</button>
+            </div>
+            <select class="sel" id="selEngine"></select>
+          </div>
+
+          <div class="field">
+            <div class="label">시대별 크리에이터 콜라보 (자회사 소속 시 50% 할인!)</div>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:10px;">
+              <div>
+                <div style="font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:4px;">디렉터 (게임성)</div>
+                <select class="sel" id="selDir"></select>
+              </div>
+              <div>
+                <div style="font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:4px;">아트 (그래픽)</div>
+                <select class="sel" id="selArt"></select>
+              </div>
+              <div>
+                <div style="font-size:13.5px;font-weight:700;color:var(--muted);margin-bottom:4px;">음악</div>
+                <select class="sel" id="selCmp"></select>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card" id="adCard">
+          <h2 class="card-title">⑤ 출시 광고</h2>
+          <p class="card-sub">광고는 <b>초반 판매</b>를, 평점은 <b>오래 팔리는 힘</b>을 정합니다. 평점 65점 미만인데 TV 이상으로 광고하면 <b>과대광고 역풍</b>이 붑니다.</p>
+          <div class="con-grid" id="adGrid" style="margin-top:12px;"></div>
+        </div>
+      </div>
+
+      <!-- Sticky Poster Column -->
+      <aside class="sticky-col">
+        <div class="card">
+          <div class="poster-drop" id="posterDropZone" title="이미지를 드래그해 커버에 합성할 수 있습니다">
+            <canvas id="livePoster"></canvas>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr auto;gap:6px;margin-bottom:8px;">
+            <select class="sel" id="selCaseEra" style="padding:7px 10px;font-size:13.5px;">
+              <option value="auto">자동 시대 패키지</option>
+              <option value="arcade80">80s 아케이드 박스</option>
+              <option value="cart16">16비트 카트리지</option>
+              <option value="cd95">95–01 CD 주얼 케이스</option>
+              <option value="dvd02">02–12 DVD 케이스</option>
+              <option value="modern">최신 블루레이 · 스위치</option>
+            </select>
+            <button type="button" class="btn btn-sm" id="btnDownloadLive">PNG</button>
+          </div>
+
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;">
+            <label class="btn btn-sm" style="flex:1;cursor:pointer;">
+              📁 커버 이미지 넣기
+              <input type="file" id="inpCoverImg" accept="image/*" style="display:none;" />
+            </label>
+            <button type="button" class="btn btn-sm btn-rose" id="btnClearCover" style="display:none;">✕ 기본 아트로</button>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnCopyPrompt" style="width:100%;margin-bottom:12px;">📋 실사 아트 프롬프트 복사</button>
+
+          <div class="ind-grid">
+            <div class="ind-box"><div class="ind-l">콘솔 궁합</div><div class="ind-v" id="indCon">찰떡</div></div>
+            <div class="ind-box"><div class="ind-l">엔진 적합도</div><div class="ind-v" id="indEng">최적</div></div>
+            <div class="ind-box"><div class="ind-l">시장 경쟁도</div><div class="ind-v" id="indMkt">보통</div></div>
+          </div>
+
+          <div style="display:flex;justify-content:space-between;align-items:center;font-weight:700;margin-bottom:10px;">
+            <span style="font-size:13.5px;color:var(--muted);">총 비용 <small id="lblCostSub"></small></span>
+            <span class="num" style="font-size:18px;color:var(--ink);" id="lblCost">$6,000</span>
+          </div>
+
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- ========== TAB 2: 실제 역사 차트 & 경쟁작 ========== -->
+  <section class="panel" id="panel-chart">
+    <div class="two-col">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2 class="card-title">🏁 경쟁 순위</h2>
+            <p class="card-sub" id="compSub"></p>
+          </div>
+          <span class="badge b-brand" id="chartDateBadge">1980년 1월</span>
+        </div>
+        <select class="sel" id="selComp" aria-label="순위를 볼 작품" style="margin-bottom:8px;"></select>
+        <div style="display:flex;gap:6px;margin-bottom:10px;">
+          <button type="button" class="btn btn-sm btn-brand" data-sort="sales">판매량 순위</button>
+          <button type="button" class="btn btn-sm" data-sort="score">평가 순위</button>
+        </div>
+        <div id="compSummary"></div>
+        <div id="tblComp"></div>
+        <div id="compAd"></div>
+      </div>
+
+      <div class="card">
+        <h2 class="card-title">📅 올해의 GOTY 순위 (TOP 5)</h2>
+        <p class="card-sub">매년 12월이 지나면 실제 역사 명작들과 올해의 게임상을 겨룹니다.</p>
+        <table class="tbl" id="tblGoty"></table>
+      </div>
+    </div>
+
+    <details class="card">
+      <summary>📜 지금까지 나온 실제 게임 <small>눌러서 펼치기</small></summary>
+      <input class="inp" id="histSearch" placeholder="제목 / 제작사 검색..." style="margin-bottom:8px;" />
+      <div style="overflow-x:auto;">
+        <table class="tbl" id="tblHist"></table>
+      </div>
+    </details>
+  </section>
+
+  <!-- ========== TAB 3: 게임사 인수 (M&A) ========== -->
+  <section class="panel" id="panel-ma">
+    <div class="kpi-row" id="maKpis"></div>
+
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">🏢 글로벌 게임사 인수합병 (M&amp;A)</h2>
+          <p class="card-sub">지분 30% 투자로 배당을 받거나, 100% 완전 인수로 IP 속편 권한과 자회사 수익을 모두 확보하세요.</p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;" id="maFilters">
+          <button type="button" class="btn btn-sm btn-brand" data-maf="all">전체</button>
+          <button type="button" class="btn btn-sm" data-maf="affordable">인수 가능</button>
+          <button type="button" class="btn btn-sm" data-maf="discount">할인 찬스</button>
+          <button type="button" class="btn btn-sm" data-maf="owned">내 자회사/지분</button>
+        </div>
+      </div>
+      <div class="studio-grid" id="studioGrid"></div>
+    </div>
+  </section>
+
+  <!-- ========== TAB 4: 엔진 연구소 ========== -->
+  <section class="panel" id="panel-engine">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title" id="engTitle">MyEngine v1.1</h2>
+<input class="inp" id="engName" maxlength="20" aria-label="엔진 이름" placeholder="엔진 이름 바꾸기" style="margin:6px 0;max-width:320px;">
+          <p class="card-sub">업그레이드하면 <b>전 → 후</b> 수치와 지원 콘솔 세대가 즉시 상승합니다.</p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <span class="badge b-ok num" id="engRoyaltyBadge">월 로열티 $1,760</span>
+          <label class="badge" style="cursor:pointer;"><input type="checkbox" id="chkEngLic" checked /> 타사 판매 ON</label>
+        </div>
+      </div>
+      <div class="kpi-row" id="engStatsRow" style="margin-bottom:0;"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">🔧 자체 엔진 모듈 업그레이드</h2>
+      <p class="card-sub" style="margin-bottom:14px;">모든 업그레이드의 정확한 성능 증가치를 확인하고 투자하세요.</p>
+      <div class="mod-grid" id="engModGrid"></div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title">🛒 상용 엔진 마켓 (1980~2026)</h2>
+      <p class="card-sub" style="margin-bottom:14px;">시대에 맞춰 열리는 상용 엔진을 구매해 바로 장착할 수 있습니다.</p>
+      <div class="studio-grid" id="comEngGrid"></div>
+    </div>
+  </section>
+
+  <!-- ========== TAB 5: 내 게임실 ========== -->
+  <section class="panel" id="panel-archive">
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">내 작품 아카이브</h2>
+          <p class="card-sub">출시한 모든 게임의 패키지 포스터, 평점, 판매량을 관리합니다.</p>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button type="button" class="btn btn-sm" id="btnOpenCre">+ 커스텀 개발자 등록</button>
+          <button type="button" class="btn btn-sm" id="btnExport">JSON 백업</button>
+          <label class="btn btn-sm" style="cursor:pointer;">JSON 복원<input type="file" id="inpImport" accept=".json" style="display:none;" /></label>
+          <button type="button" class="btn btn-sm btn-rose" id="btnAskReset">새 게임</button>
+        </div>
+      </div>
+      <div id="archiveWrap"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2 class="card-title">🏅 스튜디오 트로피</h2>
+        <span class="badge b-warn num" id="trophyCnt">0 / 16</span>
+      </div>
+      <div class="trophy-grid" id="trophyGrid"></div>
+    </div>
+  </section>
+
+</main>
+
+<div class="sheet" id="monthSheet" role="status" hidden>
+  <div class="sheet-head"><b id="msTitle"></b><button type="button" id="msClose" aria-label="소식 닫기">✕</button></div>
+  <div id="msBody"></div>
+</div>
+
+<div class="dock">
+  <div class="dock-in">
+    <div class="dock-actions">
+      <button type="button" class="btn btn-launch" id="btnLaunch">🚀 출시하기</button>
+      <button type="button" class="btn" id="btnNextMonth">다음 달 ▶</button>
+    </div>
+    <nav class="tabs">
+      <button type="button" class="tab-btn active" data-tab="create"><span class="ico">🎮</span>만들기</button>
+      <button type="button" class="tab-btn" data-tab="chart"><span class="ico">📊</span>순위<span class="tab-cnt num" id="cntChart">0</span></button>
+      <button type="button" class="tab-btn" data-tab="ma"><span class="ico">🏢</span>인수<span class="tab-cnt num" id="cntOwned">0</span></button>
+      <button type="button" class="tab-btn" data-tab="engine"><span class="ico">⚙️</span>엔진</button>
+      <button type="button" class="tab-btn" data-tab="archive"><span class="ico">🏆</span>내 게임<span class="tab-cnt num" id="cntArc">0</span></button>
+    </nav>
+  </div>
+</div>
+
+<!-- ===================== MODAL: RIVAL INSPECT ===================== -->
+<div class="overlay" id="rivalModal">
+  <div class="modal" style="max-width:740px;">
+    <div class="card-head">
+      <h2 class="card-title" id="rmTitle">작품 상세</h2>
+      <button type="button" class="btn btn-sm" id="btnCloseRm">닫기</button>
+    </div>
+    <div style="display:grid;gap:10px;" id="rmMeta"></div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: RELEASE REPORT ===================== -->
+<div class="overlay" id="reportModal">
+  <div class="modal wide">
+    <div class="card-head">
+      <div>
+        <div style="display:flex;gap:6px;margin-bottom:6px;flex-wrap:wrap;">
+          <span class="badge b-brand" id="repRank">이달의 1위</span>
+          <span class="badge b-warn" id="repArch">명작</span>
+        </div>
+        <h2 style="margin:0;font-size:22px;color:var(--ink);" id="repTitle">-</h2>
+        <div style="font-size:13px;color:var(--muted);" id="repMeta"></div>
+      </div>
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div style="background:var(--soft);color:#FFF;padding:6px 14px;border-radius:10px;text-align:center;">
+          <div style="font-size:13px;opacity:0.8;">평균 평점</div>
+          <div class="num" style="font-size:24px;font-weight:900;line-height:1.1;" id="repAvg">--</div>
+        </div>
+        <button type="button" class="btn btn-sm btn-brand" id="btnFlipAll">전체 공개</button>
+        <button type="button" class="btn btn-sm" id="btnCloseRep">확인</button>
+      </div>
+    </div>
+    <div class="critics-grid" id="repCritics"></div>
+    <div class="two-col" style="margin-top:12px;">
+      <div class="card" style="margin-bottom:0;">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px;">
+          <strong style="color:var(--ink);">📈 24주 예상 판매 곡선</strong>
+          <span class="badge b-ok num" id="repUnits">0장</span>
+        </div>
+        <canvas id="salesCanvas" style="width:100%;height:190px;display:block;"></canvas>
+      </div>
+      <div class="card" style="margin-bottom:0;background:var(--soft);">
+        <strong style="color:var(--ink);">💰 예상 정산 (매달 입금)</strong>
+        <div id="repFin" style="margin:10px 0 12px;font-size:13.5px;display:grid;gap:4px;"></div>
+        <button type="button" class="btn btn-sm btn-brand" id="btnRepPng">🖼️ 포스터 PNG 저장 (600×820)</button>
+      </div>
+    </div>
+    <div class="card" style="margin:12px 0 0;">
+      <strong style="color:var(--ink);">🏁 동시기 경쟁작 순위 (지금까지 누적 판매)</strong>
+      <div id="repComp" style="margin:8px 0 10px;"></div>
+      <button type="button" class="btn btn-sm btn-brand" id="btnRepComp">순위 추적 · 추가 광고 →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: GOTY ===================== -->
+<div class="overlay" id="gotyModal">
+  <div class="modal" style="text-align:center;">
+    <div style="font-size:42px;margin-bottom:6px;">🏆</div>
+    <h2 style="margin:0 0 6px;font-size:22px;color:var(--ink);" id="gotyTitle">GOTY 시상식</h2>
+    <p style="margin:0 0 16px;font-size:14px;color:var(--muted);" id="gotyDesc"></p>
+    <div id="gotyList" style="text-align:left;background:var(--soft);border:1px solid var(--border-light);border-radius:10px;padding:12px;margin-bottom:16px;display:grid;gap:7px;"></div>
+    <button type="button" class="btn btn-brand" id="btnCloseGoty">새해 시작하기</button>
+  </div>
+</div>
+
+<!-- ===================== MODAL: CUSTOM CREATOR ===================== -->
+<div class="overlay" id="creModal">
+  <div class="modal" style="max-width:440px;">
+    <h2 class="card-title" style="margin-bottom:14px;">커스텀 개발자 등록</h2>
+    <form id="creForm" style="display:grid;gap:10px;">
+      <input class="inp" id="ccName" required placeholder="이름 (예: 홍길동)" />
+      <select class="sel" id="ccRole">
+        <option value="director">디렉터 (게임성)</option>
+        <option value="artist">아트 (그래픽)</option>
+        <option value="composer">음악</option>
+      </select>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <input class="inp" id="ccFee" type="number" min="0" step="1000" value="8000" placeholder="초빙 비용 ($)" />
+        <input class="inp" id="ccSpec" placeholder="특기 장르 (예: 액션)" />
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:6px;">
+        <button type="button" class="btn btn-sm" id="btnCancelCre">취소</button>
+        <button type="submit" class="btn btn-sm btn-brand">등록하기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ===================== MODAL: RESET CONFIRM ===================== -->
+<div class="overlay" id="resetModal">
+  <div class="modal" style="max-width:400px;text-align:center;">
+    <h2 class="card-title" style="margin-bottom:8px;">새 게임을 시작할까요?</h2>
+    <p style="font-size:13.5px;color:var(--muted);margin-bottom:18px;">1980년 1월부터 다시 시작합니다. 회사, 출시작, 자회사, 엔진 기록이 모두 지워집니다. 남기려면 먼저 내 게임 탭에서 JSON 백업을 받으세요.</p>
+    <div style="display:flex;justify-content:center;gap:10px;">
+      <button type="button" class="btn btn-sm" id="btnCancelReset">취소</button>
+      <button type="button" class="btn btn-sm btn-rose" id="btnDoReset">새 게임 시작</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL: COMPANY ===================== -->
+<div class="overlay" id="coModal">
+  <div class="modal" style="max-width:420px;">
+    <div style="font-size:40px;text-align:center;">🏢</div>
+    <h2 class="card-title" style="text-align:center;" id="coTitle">게임 회사를 설립하세요</h2>
+    <p class="card-sub" style="text-align:center;margin-bottom:16px;">판매 차트, GOTY, 게임 패키지에 찍힐 이름입니다.</p>
+    <form id="coForm" style="display:grid;gap:10px;">
+      <input class="inp" id="coName" required maxlength="20" autocomplete="off" aria-label="회사 이름" placeholder="회사 이름 (20자 이내)" />
+      <div style="display:flex;gap:8px;">
+        <button type="button" class="btn" id="btnCoRandom">🎲 추천</button>
+        <button type="button" class="btn" id="btnCoCancel">취소</button>
+        <button type="submit" class="btn btn-brand" style="flex:1;" id="btnCoOk">설립하기</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const STORE_KEY = 'chrono_studio_1980_v4';
+
+/* =====================================================================
+   1. MASTER DATA
+   ===================================================================== */
+const GENRES = [
+  { id:'action',    label:'액션',         ico:'⚔️', pal:['#1C1917','#EA580C','#FEF3C7'] },
+  { id:'rpg',       label:'RPG',          ico:'🛡️', pal:['#1E1B4B','#D97706','#FEF3C7'] },
+  { id:'adventure', label:'어드벤처',     ico:'🧭', pal:['#064E3B','#F59E0B','#ECFDF5'] },
+  { id:'shooter',   label:'슈터/FPS',     ico:'🎯', pal:['#18181B','#F97316','#E4E4E7'] },
+  { id:'horror',    label:'공포',         ico:'🕯️', pal:['#09090B','#E11D48','#CBD5E1'] },
+  { id:'scifi',     label:'SF/우주',      ico:'🚀', pal:['#020617','#0EA5E9','#E0F2FE'] },
+  { id:'racing',    label:'레이싱',       ico:'🏎️', pal:['#1E1B4B','#EC4899','#FFE4E6'] },
+  { id:'sim',       label:'시뮬/힐링',    ico:'🌿', pal:['#14532D','#FB923C','#FEF9C3'] },
+  { id:'strategy',  label:'전략',         ico:'♟️', pal:['#1E293B','#EAB308','#F1F5F9'] },
+  { id:'fighting',  label:'격투',         ico:'🥊', pal:['#1F2937','#EF4444','#38BDF8'] },
+  { id:'puzzle',    label:'퍼즐/아케이드',ico:'💎', pal:['#2E1065','#22D3EE','#F0ABFC'] },
+  { id:'sports',    label:'스포츠',       ico:'🏟️', pal:['#0F172A','#22C55E','#F8FAFC'] }
+];
+
+const CONSOLES = [
+  { id:'a2600',  name:'Atari 2600',       brand:'atari',       start:1980, end:1986, gen:2, gfx:16, cost:3500,  royalty:10, base:30 },
+  { id:'arc80',  name:'Arcade 8-bit',     brand:'arcade',      start:1980, end:1998, gen:2, gfx:26, cost:5500,  royalty:8,  base:45 },
+  { id:'nes',    name:'Famicom / NES',    brand:'nintendo',    start:1983, end:1995, gen:3, gfx:28, cost:9000,  royalty:15, base:62 },
+  { id:'sms',    name:'Master System',    brand:'sega',        start:1985, end:1993, gen:3, gfx:30, cost:8000,  royalty:12, base:18 },
+  { id:'gb',     name:'Game Boy',         brand:'nintendo',    start:1989, end:2001, gen:4, gfx:26, cost:9500,  royalty:14, base:118 },
+  { id:'md',     name:'Mega Drive',       brand:'sega',        start:1988, end:1996, gen:4, gfx:40, cost:14000, royalty:14, base:34 },
+  { id:'snes',   name:'Super Famicom',    brand:'nintendo',    start:1990, end:1999, gen:4, gfx:44, cost:17000, royalty:15, base:50 },
+  { id:'ps1',    name:'PlayStation 1',    brand:'playstation', start:1994, end:2005, gen:5, gfx:54, cost:22000, royalty:15, base:102 },
+  { id:'saturn', name:'Sega Saturn',      brand:'sega',        start:1994, end:1998, gen:5, gfx:52, cost:24000, royalty:15, base:12 },
+  { id:'n64',    name:'Nintendo 64',      brand:'nintendo',    start:1996, end:2002, gen:5, gfx:58, cost:26000, royalty:16, base:33 },
+  { id:'dc',     name:'Dreamcast',        brand:'sega',        start:1998, end:2001, gen:6, gfx:64, cost:28000, royalty:14, base:11 },
+  { id:'ps2',    name:'PlayStation 2',    brand:'playstation', start:2000, end:2012, gen:6, gfx:68, cost:34000, royalty:15, base:160 },
+  { id:'gc',     name:'GameCube',         brand:'nintendo',    start:2001, end:2007, gen:6, gfx:68, cost:30000, royalty:15, base:22 },
+  { id:'xbox',   name:'Xbox',             brand:'xbox',        start:2001, end:2007, gen:6, gfx:72, cost:32000, royalty:15, base:24 },
+  { id:'gba',    name:'GBA',              brand:'nintendo',    start:2001, end:2008, gen:6, gfx:48, cost:18000, royalty:14, base:81 },
+  { id:'nds',    name:'Nintendo DS',      brand:'nintendo',    start:2004, end:2012, gen:7, gfx:54, cost:22000, royalty:15, base:154 },
+  { id:'x360',   name:'Xbox 360',         brand:'xbox',        start:2005, end:2015, gen:7, gfx:80, cost:48000, royalty:15, base:84 },
+  { id:'ps3',    name:'PlayStation 3',    brand:'playstation', start:2006, end:2016, gen:7, gfx:81, cost:52000, royalty:15, base:87 },
+  { id:'wii',    name:'Wii',              brand:'nintendo',    start:2006, end:2013, gen:7, gfx:60, cost:26000, royalty:15, base:101 },
+  { id:'3ds',    name:'Nintendo 3DS',     brand:'nintendo',    start:2011, end:2019, gen:8, gfx:64, cost:28000, royalty:15, base:76 },
+  { id:'ps4',    name:'PlayStation 4',    brand:'playstation', start:2013, end:2025, gen:8, gfx:88, cost:62000, royalty:15, base:117 },
+  { id:'xone',   name:'Xbox One',         brand:'xbox',        start:2013, end:2021, gen:8, gfx:86, cost:58000, royalty:15, base:58 },
+  { id:'switch', name:'Nintendo Switch',  brand:'nintendo',    start:2017, end:2027, gen:8, gfx:76, cost:42000, royalty:15, base:150 },
+  { id:'ps5',    name:'PlayStation 5',    brand:'playstation', start:2020, end:2033, gen:9, gfx:96, cost:82000, royalty:15, base:80 },
+  { id:'xsx',    name:'Xbox Series X|S',  brand:'xbox',        start:2020, end:2033, gen:9, gfx:97, cost:80000, royalty:15, base:38 },
+  { id:'sw2',    name:'Nintendo Switch 2',brand:'nintendo',    start:2025, end:2035, gen:9, gfx:88, cost:64000, royalty:15, base:55 },
+  { id:'pc',     name:'Windows PC',       brand:'pc',          start:1995, end:2040, gen:9, gfx:100,cost:12000, royalty:20, base:120 }
+];
+
+`Apple II,pc,80,93,2,18,40,8;Intellivision,etc,80,89,2,18,40,6;ColecoVision,etc,82,85,2,22,45,6;Atari 5200,atari,82,84,2,20,45,4;Commodore 64,pc,82,94,2,24,50,28;ZX Spectrum,pc,82,92,2,20,40,12;MSX,pc,83,95,3,26,60,12;SG-1000,sega,83,85,3,24,50,3;Atari 7800,atari,86,92,3,27,70,5;PC Engine,etc,87,94,4,36,110,14;Atari Lynx,atari,89,95,4,30,90,4;Game Gear,sega,90,97,4,30,90,11;Neo Geo,arcade,90,104,4,48,200,6;Mega-CD,sega,91,96,4,42,170,4;3DO,etc,93,96,5,48,230,4;Atari Jaguar,atari,93,96,5,48,200,2;Sega 32X,sega,94,96,5,46,180,3;Virtual Boy,nintendo,95,96,5,30,100,2;Game Boy Color,nintendo,98,103,5,34,100,45;Neo Geo Pocket,etc,98,101,5,32,90,3;WonderSwan,etc,99,103,5,32,90,4;N-Gage,etc,103,106,6,44,150,3;PSP,playstation,104,114,7,68,270,81;iPhone,etc,108,140,8,78,200,110;Android,etc,109,140,8,76,180,120;PS Vita,playstation,111,119,8,72,320,16;Wii U,nintendo,112,117,8,78,400,14;PlayStation VR,playstation,116,122,8,82,600,6;Meta Quest,etc,119,140,9,80,550,20;Steam Deck,pc,122,140,9,90,500,12;PS5 Pro,playstation,124,133,9,99,900,18`.split(';').forEach((x,i)=>{const [name,brand,a,b,gen,gfx,cost,base]=x.split(',');CONSOLES.push({id:'x'+i,name,brand,start:1900+ +a,end:1900+ +b,gen:+gen,gfx:+gfx,cost:cost*100,royalty:13,base:+base});});
+CONSOLES.sort((a,b)=>a.start-b.start);
+[['IBM PC (MS-DOS)',1981,1997,3,30,60],['PC-88',1981,1989,2,22,45],['PC-98',1982,1999,3,30,60],['Macintosh',1984,2040,3,32,80],['Amiga',1985,1995,4,38,80],['Atari ST',1985,1993,3,32,65],['X68000',1987,1993,4,42,90],['FM Towns',1989,1995,4,42,90],['Steam',2003,2040,9,100,100],['Epic Games Store',2018,2040,9,100,110]].forEach(([name,start,end,gen,gfx,cost],i)=>CONSOLES.push({id:'pc'+i,name,brand:'pc',start,end,gen,gfx,cost:cost*100,royalty:name==='Steam'?30:name==='Epic Games Store'?12:5,base:5}));
+CONSOLES.sort((a,b)=>a.start-b.start);
+// [누적 보급(백만), 정점까지 햇수, 실제 발매년]
+const SALES={'Atari 2600':[30,6,1977],'Apple II':[6,7,1977],'Intellivision':[3,4],'ColecoVision':[2,2],'Atari 5200':[1,2],'Commodore 64':[12.5,6],'ZX Spectrum':[5,5],'MSX':[9,5],'SG-1000':[.5,2],'Famicom / NES':[61.9,7],'Master System':[13,5],'Atari 7800':[3.7,4],'PC Engine':[10,4],'Game Boy':[84,9],'Atari Lynx':[3,4],'Game Gear':[10.6,4],'Neo Geo':[1,5],'Mega Drive':[31,6],'Super Famicom':[49,6],'Mega-CD':[2.2,3],'3DO':[2,3],'Atari Jaguar':[.15,2],'Sega 32X':[.8,1],'PlayStation 1':[102.5,7],'Sega Saturn':[9.3,4],'Virtual Boy':[.8,1],'Nintendo 64':[32.9,5],'Dreamcast':[9.1,3],'Game Boy Color':[35,4],'Neo Geo Pocket':[2,3],'WonderSwan':[3.5,4],'PlayStation 2':[160,8],'GameCube':[21.7,5],'Xbox':[24,5],'GBA':[81.5,5],'N-Gage':[3,3],'Nintendo DS':[154,6],'PSP':[81,7],'Xbox 360':[84,8],'PlayStation 3':[87.4,8],'Wii':[101.6,5],'iPhone':[1200,16],'Android':[2500,16],'Nintendo 3DS':[75.9,7],'PS Vita':[15,5],'Wii U':[13.6,4],'PlayStation 4':[117,8],'Xbox One':[58,7],'PlayStation VR':[5,5],'Nintendo Switch':[157.2,8],'Meta Quest':[20,5],'PlayStation 5':[100,7],'Xbox Series X|S':[35,6],'Steam Deck':[5,4],'PS5 Pro':[6,3],'Nintendo Switch 2':[90,5],'Windows PC':[90,9],'IBM PC (MS-DOS)':[60,12],'Macintosh':[10,12],'Amiga':[5,6],'Atari ST':[2.5,4],'PC-88':[2,4],'PC-98':[6,9],'X68000':[.2,3],'FM Towns':[.5,3],'Steam':[170,22],'Epic Games Store':[70,8]};
+const CAT_ORDER={'콘솔':0,'PC':1,'모바일':2,'아케이드':3};
+function refreshMarket(y){
+  CONSOLES.forEach(c=>{
+    c.cat=c.brand==='arcade'?'아케이드':/iPhone|Android/.test(c.name)?'모바일':c.brand==='pc'&&c.name!=='Steam Deck'?'PC':'콘솔';
+    if(c.cat==='아케이드'){ c.inst=c.base=Math.max(4,Math.round(45*Math.pow(.92,Math.max(0,y-1982)))); return; }
+    const [L,P,real]=SALES[c.name]||[3,4], t=Math.max(0,y-(real||c.start)+1);
+    c.inst=L*Math.pow(Math.min(1,t/P),1.3)*Math.pow(c.cat==='PC'?.92:.8,Math.max(0,t-P-2));
+    c.base=Math.min(170,Math.max(2,Math.round(c.inst)));
+    if(/^(Windows PC|Steam|Macintosh)$/.test(c.name)){ c.gen=y<1995?3:y<2000?5:y<2006?6:y<2013?7:y<2020?8:9; c.gfx=[0,0,0,30,40,50,66,80,90,100][c.gen]; }
+  });
+  CONSOLES.forEach(c=>{ const sum=CONSOLES.filter(o=>o.cat===c.cat&&o.start<=y&&o.end>=y).reduce((n,o)=>n+o.inst,0); c.share=c.start<=y&&c.end>=y&&sum?Math.round(c.inst/sum*1000)/10:0; });
+}
+const BRAND_COLORS = {
+  etc:'#64748B', atari:'#B45309', arcade:'#D97706', nintendo:'#E60012', sega:'#0060B6',
+  playstation:'#003791', xbox:'#107C10', pc:'#334155'
+};
+
+const COMMERCIAL_ENGINES = [
+  { id:'e_asm',   year:1980, name:'Assembly Kit 80',  price:10000,  gfxCap:30, maxGen:3, maxYear:1986, bonus:1, royalty:0 },
+  { id:'e_2dpro', year:1986, name:'SpriteCore 2D',    price:24000,  gfxCap:46, maxGen:4, maxYear:1994, bonus:3, royalty:0 },
+  { id:'e_poly',  year:1994, name:'Poly3D Engine',    price:55000,  gfxCap:64, maxGen:5, maxYear:2002, bonus:5, royalty:0 },
+  { id:'e_rw',    year:2000, name:'RenderWare Pro',   price:85000,  gfxCap:76, maxGen:6, maxYear:2009, bonus:6, royalty:0 },
+  { id:'e_src',   year:2005, name:'Source Physics',   price:120000, gfxCap:84, maxGen:7, maxYear:2015, bonus:7, royalty:0 },
+  { id:'e_unity', year:2009, name:'Unity Multi',      price:105000, gfxCap:82, maxGen:8, maxYear:2022, bonus:7, royalty:0 },
+  { id:'e_ue4',   year:2014, name:'Unreal Engine 4',  price:165000, gfxCap:92, maxGen:8, maxYear:2024, bonus:8, royalty:4 },
+  { id:'e_ue5',   year:2022, name:'Unreal Engine 5',  price:240000, gfxCap:100,maxGen:9, maxYear:2036, bonus:11,royalty:5 }
+];
+
+const ENGINE_MODULES = [
+  { id:'render',  ico:'🎨', name:'렌더링 파이프라인', desc:'그래픽 상한과 지원 콘솔 세대를 함께 끌어올립니다.', base:14000, step:1.75,
+    delta:(lv)=>`그래픽 ${26+lv*15}→${26+(lv+1)*15} · 최대 ${Math.min(9,2+lv+1)}세대 지원` },
+  { id:'opt',     ico:'🛡️', name:'최적화 · 안정성',   desc:'구형 엔진/하드웨어 병목으로 인한 감점을 방어합니다.', base:12000, step:1.7,
+    delta:(lv)=>`감점 방어 -${Math.max(2,14-lv*2)}→-${Math.max(0,14-(lv+1)*2)}점` },
+  { id:'action',  ico:'⚔️', name:'물리 · 타격 코어',  desc:'액션·슈터·레이싱·격투 장르의 손맛 보너스를 올립니다.', base:15000, step:1.75,
+    delta:(lv)=>`액션계 보너스 +${lv*2}→+${(lv+1)*2}점` },
+  { id:'story',   ico:'📖', name:'서사 · 연출 툴',    desc:'RPG·어드벤처·공포 장르의 스토리 연출 보너스를 올립니다.', base:15000, step:1.75,
+    delta:(lv)=>`서사계 보너스 +${lv*2}→+${(lv+1)*2}점` },
+  { id:'audio',   ico:'🎵', name:'오디오 · 사운드 랩',desc:'전체 평점과 출시 후 팬 획득량을 끌어올립니다.', base:11000, step:1.65,
+    delta:(lv)=>`평점 +${lv}→+${lv+1}점 · 팬 +${(lv+1)*5}%` },
+  { id:'license', ico:'💼', name:'SDK · 라이선스 망', desc:'타사 개발자의 엔진 로열티 월 수익을 크게 늘립니다.', base:16000, step:1.8,
+    delta:(lv)=>`월 수익 +$${((lv+1)*1400).toLocaleString()} 증가` }
+];
+
+// 27 Real Historical Studios for M&A
+const STUDIOS = [
+  { id:'namco',     name:'Namco',                year:1980, hq:'일본',   spec:'퍼즐/아케이드', baseVal:140000, monthly:2400, ips:['Pac-Man','Galaga','Tekken'] },
+  { id:'konami',    name:'Konami',               year:1980, hq:'일본',   spec:'액션',         baseVal:150000, monthly:2600, ips:['Metal Gear','Castlevania','Silent Hill'] },
+  { id:'capcom',    name:'Capcom',               year:1980, hq:'일본',   spec:'액션',         baseVal:160000, monthly:2800, ips:['Resident Evil','Street Fighter','Mega Man'] },
+  { id:'hudson',    name:'Hudson Soft',          year:1980, hq:'일본',   spec:'퍼즐/아케이드', baseVal:65000,  monthly:1100, ips:['Bomberman'] },
+  { id:'enix',      name:'Enix',                 year:1982, hq:'일본',   spec:'RPG',          baseVal:110000, monthly:1900, ips:['Dragon Quest'] },
+  { id:'lucasarts', name:'LucasArts',            year:1984, hq:'미국',   spec:'어드벤처',     baseVal:130000, monthly:2000, ips:['Monkey Island'] },
+  { id:'rare',      name:'Rare',                 year:1985, hq:'영국',   spec:'액션',         baseVal:115000, monthly:1900, ips:['Donkey Kong Country','GoldenEye 007'] },
+  { id:'westwood',  name:'Westwood Studios',     year:1985, hq:'미국',   spec:'전략',         baseVal:95000,  monthly:1600, ips:['Command & Conquer'] },
+  { id:'square',    name:'Square',               year:1986, hq:'일본',   spec:'RPG',          baseVal:175000, monthly:3000, ips:['Final Fantasy','Chrono Trigger'] },
+  { id:'from',      name:'FromSoftware',         year:1986, hq:'일본',   spec:'액션',         baseVal:125000, monthly:2400, ips:['Dark Souls','Elden Ring','Armored Core'] },
+  { id:'bethesda',  name:'Bethesda',             year:1986, hq:'미국',   spec:'RPG',          baseVal:180000, monthly:3100, ips:['The Elder Scrolls','Fallout'] },
+  { id:'atlus',     name:'Atlus',                year:1986, hq:'일본',   spec:'RPG',          baseVal:115000, monthly:2000, ips:['Persona','Shin Megami Tensei'] },
+  { id:'bullfrog',  name:'Bullfrog',             year:1987, hq:'영국',   spec:'시뮬/힐링',    baseVal:85000,  monthly:1400, ips:['Populous','Theme Park'] },
+  { id:'nd',        name:'Naughty Dog',          year:1989, hq:'미국',   spec:'어드벤처',     baseVal:190000, monthly:3200, ips:['Uncharted','The Last of Us'] },
+  { id:'id',        name:'id Software',          year:1991, hq:'미국',   spec:'슈터/FPS',     baseVal:140000, monthly:2500, ips:['Doom','Quake'] },
+  { id:'blizzard',  name:'Blizzard',             year:1991, hq:'미국',   spec:'전략',         baseVal:290000, monthly:5200, ips:['StarCraft','Diablo','World of Warcraft'] },
+  { id:'bungie',    name:'Bungie',               year:1991, hq:'미국',   spec:'슈터/FPS',     baseVal:210000, monthly:3600, ips:['Halo'] },
+  { id:'insomniac', name:'Insomniac Games',      year:1994, hq:'미국',   spec:'액션',         baseVal:180000, monthly:3000, ips:['Ratchet & Clank','Wolverine'] },
+  { id:'bioware',   name:'BioWare',              year:1995, hq:'캐나다', spec:'RPG',          baseVal:165000, monthly:2800, ips:['Baldur’s Gate','Mass Effect'] },
+  { id:'remedy',    name:'Remedy Entertainment', year:1995, hq:'핀란드', spec:'슈터/FPS',     baseVal:145000, monthly:2400, ips:['Max Payne','Alan Wake','Control'] },
+  { id:'larian',    name:'Larian Studios',       year:1996, hq:'벨기에', spec:'RPG',          baseVal:155000, monthly:2800, ips:['Divinity','Baldur’s Gate 3'] },
+  { id:'rockstar',  name:'Rockstar North',       year:1998, hq:'영국',   spec:'액션',         baseVal:380000, monthly:7200, ips:['Grand Theft Auto','Red Dead'] },
+  { id:'cdpr',      name:'CD Projekt Red',       year:2002, hq:'폴란드', spec:'RPG',          baseVal:260000, monthly:4500, ips:['The Witcher','Cyberpunk 2077'] },
+  { id:'obsidian',  name:'Obsidian',             year:2003, hq:'미국',   spec:'RPG',          baseVal:140000, monthly:2300, ips:['Fallout: New Vegas','The Outer Worlds'] },
+  { id:'supergiant',name:'Supergiant Games',     year:2009, hq:'미국',   spec:'액션',         baseVal:95000,  monthly:1900, ips:['Hades','Bastion'] },
+  { id:'cherry',    name:'Team Cherry',          year:2014, hq:'호주',   spec:'어드벤처',     baseVal:75000,  monthly:1800, ips:['Hollow Knight'] },
+  { id:'kojima',    name:'Kojima Productions',   year:2015, hq:'일본',   spec:'어드벤처',     baseVal:170000, monthly:3100, ips:['Death Stranding'] }
+];
+
+// Curated Real Historical Games Database (1978–2026)
+const HIST_RAW = [
+  [1978,6,'Space Invaders','namco','Taito','puzzle','Arcade 8-bit',85,12000],
+  [1979,11,'Asteroids','atari','Atari','shooter','Arcade 8-bit',84,9000],
+  [1979,10,'Galaxian','namco','Namco','shooter','Arcade 8-bit',83,7500],
+  [1980,5,'Pac-Man','namco','Namco','puzzle','Arcade 8-bit',92,28000],
+  [1980,7,'Missile Command','atari','Atari','shooter','Arcade 8-bit',84,6500],
+  [1981,6,'Frogger','konami','Konami','puzzle','Arcade 8-bit',85,10000],
+  [1981,7,'Donkey Kong','nintendo','Nintendo','action','Arcade 8-bit',90,15000],
+  [1981,9,'Galaga','namco','Namco','shooter','Arcade 8-bit',89,11000],
+  [1982,2,'Ms. Pac-Man','namco','Midway','puzzle','Arcade 8-bit',90,14000],
+  [1982,4,'Pitfall!','activision','Activision','action','Atari 2600',86,4000],
+  [1983,6,'Mario Bros.','nintendo','Nintendo','action','Famicom / NES',84,5200],
+  [1983,8,'Lode Runner','broderbund','Broderbund','puzzle','PC / Steam',85,2200],
+  [1984,4,'Duck Hunt','nintendo','Nintendo','shooter','Famicom / NES',78,28300],
+  [1984,6,'Tetris','pajitnov','Pajitnov','puzzle','PC / Steam',96,45000],
+  [1984,9,'Elite','acorn','Acornsoft','scifi','PC / Steam',90,1500],
+  [1985,5,'Gradius','konami','Konami','shooter','Arcade 8-bit',86,3100],
+  [1985,9,'Super Mario Bros.','nintendo','Nintendo','action','Famicom / NES',96,40240],
+  [1986,2,'The Legend of Zelda','nintendo','Nintendo','adventure','Famicom / NES',94,6510],
+  [1986,5,'Dragon Quest','enix','Enix','rpg','Famicom / NES',89,1500],
+  [1986,8,'Metroid','nintendo','Nintendo','action','Famicom / NES',89,2730],
+  [1986,9,'Out Run','sega','Sega','racing','Arcade 8-bit',88,3600],
+  [1986,9,'Castlevania','konami','Konami','action','Famicom / NES',88,1250],
+  [1987,2,'Contra','konami','Konami','shooter','Famicom / NES',88,2400],
+  [1987,7,'Metal Gear','konami','Konami','action','Famicom / NES',87,1600],
+  [1987,12,'Mega Man','capcom','Capcom','action','Famicom / NES',85,1200],
+  [1987,12,'Final Fantasy','square','Square','rpg','Famicom / NES',88,1300],
+  [1988,10,'Super Mario Bros. 3','nintendo','Nintendo','action','Famicom / NES',96,17280],
+  [1988,12,'Ninja Gaiden','tecmo','Tecmo','action','Famicom / NES',87,1900],
+  [1988,12,'Mega Man 2','capcom','Capcom','action','Famicom / NES',92,1500],
+  [1989,2,'SimCity','maxis','Maxis','sim','PC / Steam',91,4800],
+  [1989,7,'Mother','nintendo','Nintendo','rpg','Famicom / NES',86,900],
+  [1989,10,'Prince of Persia','broderbund','Broderbund','adventure','PC / Steam',89,2000],
+  [1990,11,'Super Mario World','nintendo','Nintendo','action','Super Famicom',96,20610],
+  [1991,2,'Street Fighter II','capcom','Capcom','fighting','Arcade 8-bit',96,15500],
+  [1991,6,'Sonic the Hedgehog','sega','Sega','action','Mega Drive',91,15000],
+  [1991,7,'Final Fantasy IV','square','Square','rpg','Super Famicom',90,2600],
+  [1991,9,'Civilization','microprose','MicroProse','strategy','PC / Steam',93,1500],
+  [1991,11,'Zelda: A Link to the Past','nintendo','Nintendo','adventure','Super Famicom',96,4610],
+  [1992,5,'Wolfenstein 3D','id','id Software','shooter','PC / Steam',85,2000],
+  [1992,8,'Super Mario Kart','nintendo','Nintendo','racing','Super Famicom',92,8760],
+  [1992,8,'Mortal Kombat','midway','Midway','fighting','Arcade 8-bit',84,6500],
+  [1992,11,'Sonic the Hedgehog 2','sega','Sega','action','Mega Drive',92,7550],
+  [1993,8,'Secret of Mana','square','Square','rpg','Super Famicom',91,1830],
+  [1993,9,'Myst','cyan','Cyan','adventure','PC / Steam',87,6300],
+  [1993,12,'Doom','id','id Software','shooter','PC / Steam',95,3500],
+  [1994,3,'Super Metroid','nintendo','Nintendo','action','Super Famicom',96,1420],
+  [1994,4,'Final Fantasy VI','square','Square','rpg','Super Famicom',95,3420],
+  [1994,8,'EarthBound','nintendo','Nintendo','rpg','Super Famicom',89,650],
+  [1994,11,'Donkey Kong Country','rare','Rare','action','Super Famicom',91,9300],
+  [1995,3,'Chrono Trigger','square','Square','rpg','Super Famicom',96,2650],
+  [1995,8,'Command & Conquer','westwood','Westwood','strategy','PC / Steam',90,3000],
+  [1995,8,'Yoshi’s Island','nintendo','Nintendo','action','Super Famicom',94,4120],
+  [1996,2,'Pokémon Red & Blue','nintendo','Game Freak','rpg','Game Boy',92,31380],
+  [1996,3,'Resident Evil','capcom','Capcom','horror','PlayStation 1',91,5080],
+  [1996,6,'Super Mario 64','nintendo','Nintendo','action','Nintendo 64',96,11910],
+  [1996,6,'Quake','id','id Software','shooter','PC / Steam',94,1800],
+  [1997,1,'Final Fantasy VII','square','Square','rpg','PlayStation 1',95,14400],
+  [1997,3,'Castlevania: SotN','konami','Konami','action','PlayStation 1',94,2100],
+  [1997,8,'GoldenEye 007','rare','Rare','shooter','Nintendo 64',96,8090],
+  [1997,12,'Gran Turismo','sony','Polyphony','racing','PlayStation 1',95,10850],
+  [1998,1,'Resident Evil 2','capcom','Capcom','horror','PlayStation 1',92,4960],
+  [1998,3,'StarCraft','blizzard','Blizzard','strategy','PC / Steam',94,11000],
+  [1998,9,'Metal Gear Solid','konami','Konami','action','PlayStation 1',94,7000],
+  [1998,11,'Half-Life','valve','Valve','shooter','PC / Steam',96,9300],
+  [1998,11,'Zelda: Ocarina of Time','nintendo','Nintendo','adventure','Nintendo 64',99,7600],
+  [1999,1,'Silent Hill','konami','Konami','horror','PlayStation 1',88,2000],
+  [1999,9,'Age of Empires II','ms','Ensemble','strategy','PC / Steam',92,4500],
+  [1999,12,'Shenmue','sega','Sega','adventure','Dreamcast',86,1200],
+  [1999,12,'Planescape: Torment','bioware','Black Isle','rpg','PC / Steam',91,900],
+  [2000,2,'The Sims','maxis','Maxis','sim','PC / Steam',92,16000],
+  [2000,6,'Diablo II','blizzard','Blizzard','rpg','PC / Steam',93,15000],
+  [2000,6,'Deus Ex','ion','Ion Storm','scifi','PC / Steam',92,1200],
+  [2000,9,'Baldur’s Gate II','bioware','BioWare','rpg','PC / Steam',95,2200],
+  [2001,7,'Final Fantasy X','square','Square','rpg','PlayStation 2',92,8500],
+  [2001,7,'Max Payne','remedy','Remedy','shooter','PC / Steam',89,4000],
+  [2001,10,'Grand Theft Auto III','rockstar','Rockstar North','action','PlayStation 2',97,14500],
+  [2001,11,'Metal Gear Solid 2','konami','Konami','action','PlayStation 2',96,7000],
+  [2001,11,'Halo: Combat Evolved','bungie','Bungie','shooter','Xbox',97,6500],
+  [2002,5,'Morrowind','bethesda','Bethesda','rpg','PC / Steam',89,4000],
+  [2002,10,'GTA: Vice City','rockstar','Rockstar North','action','PlayStation 2',95,17500],
+  [2002,11,'Metroid Prime','nintendo','Retro','shooter','GameCube',97,2840],
+  [2002,12,'Zelda: Wind Waker','nintendo','Nintendo','adventure','GameCube',96,4430],
+  [2003,7,'Star Wars: KOTOR','bioware','BioWare','rpg','Xbox',94,3200],
+  [2003,10,'Call of Duty','atvi','Infinity Ward','shooter','PC / Steam',91,4500],
+  [2004,10,'GTA: San Andreas','rockstar','Rockstar North','action','PlayStation 2',95,27500],
+  [2004,11,'Half-Life 2','valve','Valve','shooter','PC / Steam',96,12000],
+  [2004,11,'Metal Gear Solid 3','konami','Konami','action','PlayStation 2',94,4200],
+  [2004,11,'Halo 2','bungie','Bungie','shooter','Xbox',95,8460],
+  [2004,11,'World of Warcraft','blizzard','Blizzard','rpg','PC / Steam',93,14000],
+  [2005,1,'Resident Evil 4','capcom','Capcom','horror','GameCube',96,10500],
+  [2005,3,'God of War','sony','Santa Monica','action','PlayStation 2',94,4600],
+  [2005,10,'Shadow of the Colossus','sony','Team Ico','adventure','PlayStation 2',91,2700],
+  [2005,10,'Civilization IV','firaxis','Firaxis','strategy','PC / Steam',94,3000],
+  [2006,3,'Oblivion','bethesda','Bethesda','rpg','Xbox 360',94,9500],
+  [2006,11,'Gears of War','epic','Epic Games','shooter','Xbox 360',94,6000],
+  [2006,11,'Wii Sports','nintendo','Nintendo','sports','Wii',82,82900],
+  [2006,11,'Zelda: Twilight Princess','nintendo','Nintendo','adventure','Wii',95,8850],
+  [2007,8,'BioShock','2k','2K Boston','shooter','Xbox 360',96,4000],
+  [2007,10,'Portal','valve','Valve','puzzle','PC / Steam',90,4000],
+  [2007,11,'Call of Duty 4: MW','atvi','Infinity Ward','shooter','Xbox 360',94,15700],
+  [2007,11,'Super Mario Galaxy','nintendo','Nintendo','action','Wii',97,12800],
+  [2007,11,'Mass Effect','bioware','BioWare','rpg','Xbox 360',91,4500],
+  [2008,4,'Grand Theft Auto IV','rockstar','Rockstar North','action','PlayStation 3',98,25000],
+  [2008,7,'Persona 4','atlus','Atlus','rpg','PlayStation 2',90,1500],
+  [2008,10,'Fallout 3','bethesda','Bethesda','rpg','Xbox 360',93,12400],
+  [2008,10,'Dead Space','ea','EA Redwood','horror','PlayStation 3',89,4000],
+  [2009,2,'Demon’s Souls','from','FromSoftware','action','PlayStation 3',89,1800],
+  [2009,8,'Batman: Arkham Asylum','wb','Rocksteady','action','PlayStation 3',92,4300],
+  [2009,10,'Uncharted 2','nd','Naughty Dog','adventure','PlayStation 3',96,6500],
+  [2010,1,'Mass Effect 2','bioware','BioWare','rpg','Xbox 360',96,5500],
+  [2010,5,'Red Dead Redemption','rockstar','Rockstar','adventure','PlayStation 3',95,23000],
+  [2010,7,'StarCraft II','blizzard','Blizzard','strategy','PC / Steam',93,6000],
+  [2010,10,'Fallout: New Vegas','obsidian','Obsidian','rpg','PC / Steam',88,11600],
+  [2011,4,'Portal 2','valve','Valve','puzzle','PC / Steam',95,12000],
+  [2011,9,'Dark Souls','from','FromSoftware','action','PlayStation 3',90,4500],
+  [2011,11,'Skyrim','bethesda','Bethesda','rpg','PC / Steam',96,60000],
+  [2011,11,'Minecraft','mojang','Mojang','sim','PC / Steam',93,300000],
+  [2012,3,'Journey','tgc','Thatgamecompany','adventure','PlayStation 3',92,2500],
+  [2012,3,'Mass Effect 3','bioware','BioWare','rpg','Xbox 360',93,6000],
+  [2012,10,'Dishonored','arkane','Arkane','action','PC / Steam',91,4200],
+  [2013,3,'BioShock Infinite','2k','Irrational','shooter','PC / Steam',94,11000],
+  [2013,6,'The Last of Us','nd','Naughty Dog','adventure','PlayStation 3',95,20000],
+  [2013,9,'Grand Theft Auto V','rockstar','Rockstar North','action','PlayStation 3',97,205000],
+  [2014,3,'Dark Souls II','from','FromSoftware','action','PlayStation 3',91,3500],
+  [2014,6,'Shovel Knight','yc','Yacht Club','action','PC / Steam',88,3000],
+  [2014,9,'Bayonetta 2','plat','PlatinumGames','action','Wii',91,1200],
+  [2014,11,'Dragon Age: Inquisition','bioware','BioWare','rpg','PlayStation 4',89,12000],
+  [2015,3,'Bloodborne','from','FromSoftware','horror','PlayStation 4',92,7400],
+  [2015,5,'The Witcher 3','cdpr','CD Projekt Red','rpg','PC / Steam',93,50000],
+  [2015,9,'Metal Gear Solid V','konami','Konami/Kojima','action','PlayStation 4',93,6500],
+  [2015,9,'Undertale','toby','Toby Fox','rpg','PC / Steam',92,5000],
+  [2015,11,'Fallout 4','bethesda','Bethesda','rpg','PlayStation 4',88,25000],
+  [2016,2,'Stardew Valley','ca','ConcernedApe','sim','PC / Steam',89,35000],
+  [2016,5,'Uncharted 4','nd','Naughty Dog','adventure','PlayStation 4',93,16000],
+  [2016,5,'Doom (2016)','id','id Software','shooter','PC / Steam',88,5000],
+  [2016,5,'Overwatch','blizzard','Blizzard','shooter','PC / Steam',91,50000],
+  [2016,9,'Persona 5','atlus','Atlus','rpg','PlayStation 4',93,7200],
+  [2017,2,'Hollow Knight','cherry','Team Cherry','adventure','PC / Steam',90,4500],
+  [2017,2,'NieR: Automata','plat','PlatinumGames','action','PlayStation 4',89,8000],
+  [2017,3,'Zelda: Breath of the Wild','nintendo','Nintendo','adventure','Nintendo Switch',97,32290],
+  [2017,9,'Cuphead','mdhr','Studio MDHR','action','Xbox One',88,6000],
+  [2017,10,'Super Mario Odyssey','nintendo','Nintendo','action','Nintendo Switch',97,28500],
+  [2018,1,'Celeste','exok','EXOK','action','Nintendo Switch',92,2000],
+  [2018,1,'Monster Hunter: World','capcom','Capcom','action','PlayStation 4',90,26300],
+  [2018,4,'God of War (2018)','sony','Santa Monica','action','PlayStation 4',94,23000],
+  [2018,10,'Red Dead Redemption 2','rockstar','Rockstar','adventure','PlayStation 4',97,65000],
+  [2019,1,'Resident Evil 2 Remake','capcom','Capcom','horror','PlayStation 4',91,14200],
+  [2019,3,'Sekiro','from','FromSoftware','action','PlayStation 4',90,10000],
+  [2019,8,'Control','remedy','Remedy','scifi','PlayStation 4',85,4500],
+  [2019,10,'Disco Elysium','zaum','ZA/UM','rpg','PC / Steam',92,3000],
+  [2020,3,'Animal Crossing: NH','nintendo','Nintendo','sim','Nintendo Switch',90,46450],
+  [2020,6,'The Last of Us Part II','nd','Naughty Dog','adventure','PlayStation 4',93,10000],
+  [2020,7,'Ghost of Tsushima','sp','Sucker Punch','action','PlayStation 4',86,13000],
+  [2020,9,'Hades','supergiant','Supergiant','action','PC / Steam',93,5000],
+  [2020,12,'Cyberpunk 2077','cdpr','CD Projekt Red','scifi','PC / Steam',86,30000],
+  [2021,3,'It Takes Two','hz','Hazelight','adventure','PlayStation 5',89,20000],
+  [2021,5,'Resident Evil Village','capcom','Capcom','horror','PlayStation 5',84,10500],
+  [2021,10,'Metroid Dread','nintendo','MercurySteam','action','Nintendo Switch',88,3100],
+  [2021,11,'Forza Horizon 5','pg','Playground','racing','Xbox Series X|S',92,15000],
+  [2022,2,'Elden Ring','from','FromSoftware','rpg','PlayStation 5',96,28600],
+  [2022,7,'Stray','bt','BlueTwelve','adventure','PlayStation 5',83,5500],
+  [2022,10,'Vampire Survivors','poncle','poncle','action','PC / Steam',88,7000],
+  [2022,11,'God of War Ragnarök','sony','Santa Monica','action','PlayStation 5',94,15000],
+  [2023,5,'Zelda: Tears of the Kingdom','nintendo','Nintendo','adventure','Nintendo Switch',96,21000],
+  [2023,6,'Street Fighter 6','capcom','Capcom','fighting','PlayStation 5',92,4200],
+  [2023,8,'Baldur’s Gate 3','larian','Larian Studios','rpg','PC / Steam',96,15000],
+  [2023,8,'Armored Core VI','from','FromSoftware','scifi','PlayStation 5',86,3200],
+  [2023,10,'Alan Wake 2','remedy','Remedy','horror','PlayStation 5',89,2200],
+  [2024,2,'FFVII Rebirth','square','Square Enix','rpg','PlayStation 5',92,4000],
+  [2024,2,'Helldivers 2','ah','Arrowhead','shooter','PlayStation 5',83,15000],
+  [2024,2,'Balatro','lt','LocalThunk','puzzle','PC / Steam',90,5000],
+  [2024,8,'Black Myth: Wukong','gs','Game Science','action','PC / Steam',86,25000],
+  [2024,9,'Astro Bot','asobi','Team Asobi','action','PlayStation 5',94,2500],
+  [2024,10,'Metaphor: ReFantazio','atlus','Atlus','rpg','PlayStation 5',94,2200],
+  [2025,2,'KCD II','wh','Warhorse','rpg','PC / Steam',88,4000],
+  [2025,2,'Monster Hunter Wilds','capcom','Capcom','action','PlayStation 5',89,12000],
+  [2025,3,'AC Shadows','ubi','Ubisoft','action','PlayStation 5',82,5500],
+  [2025,4,'Clair Obscur: Exp. 33','sf','Sandfall','rpg','PlayStation 5',93,3800],
+  [2025,4,'Oblivion Remastered','bethesda','Bethesda','rpg','PC / Steam',84,4500],
+  [2025,6,'Mario Kart World','nintendo','Nintendo','racing','Nintendo Switch 2',88,9500],
+  [2025,6,'Death Stranding 2','kojima','Kojima Prod.','adventure','PlayStation 5',90,5200],
+  [2025,7,'Donkey Kong Bananza','nintendo','Nintendo','action','Nintendo Switch 2',90,6200],
+  [2025,9,'Hollow Knight: Silksong','cherry','Team Cherry','adventure','PC / Steam',92,8500],
+  [2025,9,'Borderlands 4','gbx','Gearbox','shooter','PlayStation 5',81,4200],
+  [2025,10,'Ghost of Yōtei','sp','Sucker Punch','action','PlayStation 5',89,6800],
+  [2025,10,'Battlefield 6','ea','EA/DICE','shooter','PC / Steam',83,7000],
+  [2025,10,'The Outer Worlds 2','obsidian','Obsidian','rpg','Xbox Series X|S',82,3100],
+  [2025,10,'Pokémon Legends: Z-A','nintendo','Game Freak','rpg','Nintendo Switch 2',82,8200],
+  [2025,11,'Kirby Air Riders','nintendo','Nintendo','racing','Nintendo Switch 2',80,2900],
+  [2026,2,'Resident Evil Requiem','capcom','Capcom','horror','PlayStation 5',91,7800],
+  [2026,3,'Pokémon Pokopia','nintendo','Game Freak','sim','Nintendo Switch 2',85,6100],
+  [2026,4,'Crimson Desert','pa','Pearl Abyss','action','PC / Steam',84,4800],
+  [2026,4,'Pragmata','capcom','Capcom','scifi','PlayStation 5',85,3900],
+  [2026,5,'007 First Light','io','IO Interactive','action','PlayStation 5',86,4200],
+  [2026,6,'Mina the Hollower','yc','Yacht Club','adventure','PC / Steam',87,2100],
+  [2026,7,'FE: Fortune’s Weave','nintendo','Intelligent Sys.','strategy','Nintendo Switch 2',90,3400],
+  [2026,9,'Control Resonant','remedy','Remedy','scifi','PlayStation 5',89,3600],
+  [2026,9,'Phantom Blade Zero','sg','S-GAME','action','PlayStation 5',88,4500],
+  [2026,10,'Marvel’s Wolverine','insomniac','Insomniac','action','PlayStation 5',88,7500],
+  [2026,11,'Grand Theft Auto VI','rockstar','Rockstar Games','action','PlayStation 5',97,45000]
+];
+
+const PF={A:'Arcade 8-bit',C:'PC / Steam',F:'Famicom / NES',M:'Mega Drive',S:'Super Famicom',G:'GBA',D:'Nintendo DS',1:'PlayStation 1',2:'PlayStation 2',3:'PlayStation 3',4:'PlayStation 4',5:'PlayStation 5',N:'Nintendo 64',W:'Wii',X:'Xbox 360',H:'Nintendo Switch',P:'iPhone'};
+`8007,Battlezone,Atari,3,A,82,30;8011,Berzerk,Stern,3,A,75,60;8101,Defender,Williams,3,A,84,70;8106,Ultima,Origin,1,C,80,50;8109,Wizardry,Sir-Tech,1,C,84,200;8201,Zaxxon,Sega,3,A,78,60;8204,Dig Dug,Namco,10,A,83,400;8210,Q*bert,Gottlieb,10,A,82,300;8301,Xevious,Namco,3,A,85,1260;8306,Dragon’s Lair,Cinematronics,2,A,80,100;8402,Punch-Out!!,Nintendo,9,A,83,100;8509,Ghosts ’n Goblins,Capcom,0,A,82,1600;8510,Gauntlet,Atari,0,A,84,100;8606,Bubble Bobble,Taito,10,A,85,1000;8707,Double Dragon,Technos,9,A,83,1500;8712,Phantasy Star,Sega,1,F,84,500;8905,Golden Axe,Sega,0,A,82,900;8906,Populous,Bullfrog,8,C,88,4000;8912,Final Fight,Capcom,9,A,85,1500;9011,F-Zero,Nintendo,6,S,86,2850;9102,Lemmings,DMA Design,10,C,89,2000;9212,Dune II,Westwood,8,C,86,250;9309,Gunstar Heroes,Treasure,0,M,89,200;9312,Virtua Fighter,Sega,9,A,87,700;9411,Warcraft,Blizzard,8,C,83,300;9412,Tekken,Namco,9,A,86,2000;9509,Rayman,Ubisoft,0,1,84,4000;9609,Crash Bandicoot,Naughty Dog,0,1,85,6800;9611,Tomb Raider,Core Design,2,1,90,7500;9701,Diablo,Blizzard,1,C,91,2500;9710,Fallout,Interplay,1,C,89,600;9811,Thief,Looking Glass,2,C,90,500;9901,Super Smash Bros.,Nintendo,9,N,84,5550;9909,Tony Hawk’s Pro Skater,Neversoft,11,1,94,5000;9911,Unreal Tournament,Epic,3,C,92,1500;0011,Counter-Strike,Valve,3,C,91,12000;0109,ICO,Sony,2,2,91,700;0110,Pikmin,Nintendo,8,N,87,1600;0203,Kingdom Hearts,Square,1,2,87,6400;0311,PoP: The Sands of Time,Ubisoft,0,2,92,2000;0403,Monster Hunter,Capcom,0,2,75,300;0511,Guitar Hero,Harmonix,10,2,91,1500;0604,Okami,Capcom,2,2,93,600;0711,Assassin’s Creed,Ubisoft,0,X,82,11000;0810,LittleBigPlanet,Media Molecule,10,3,95,4500;0811,Left 4 Dead,Valve,4,C,89,6000;0910,League of Legends,Riot,8,C,82,30000;1010,Super Meat Boy,Team Meat,10,X,90,1000;1205,Diablo III,Blizzard,1,C,88,30000;1209,Borderlands 2,Gearbox,3,X,89,27000;1405,Mario Kart 8,Nintendo,6,H,88,8400;1507,Rocket League,Psyonix,11,4,85,10000;1606,Inside,Playdead,2,4,93,1500;1702,Horizon Zero Dawn,Guerrilla,0,4,89,20000;1707,Fortnite,Epic,3,C,81,50000;1809,Marvel’s Spider-Man,Insomniac,0,4,87,20000;1902,Apex Legends,Respawn,3,C,89,25000;1911,Death Stranding,Kojima Productions,2,4,82,5000;2003,Half-Life: Alyx,Valve,3,C,93,2000;2009,Genshin Impact,miHoYo,1,P,84,60000;2104,Returnal,Housemarque,5,5,86,900;2209,Splatoon 3,Nintendo,3,H,83,12000;2303,Resident Evil 4 Remake,Capcom,4,5,93,10000;2309,Starfield,Bethesda,5,C,83,5000;2401,Palworld,Pocketpair,7,C,72,15000;2404,Stellar Blade,Shift Up,0,5,81,3000;2503,Split Fiction,Hazelight,0,5,90,4000;2602,Nioh 3,Team Ninja,1,5,86,1500;2605,Forza Horizon 6,Playground,6,C,91,5000`.split(';').forEach(x=>{const [d,t,m,g,p,sc,sa]=x.split(',');if(HIST_RAW.some(r=>r[2]===t))return;const st=STUDIOS.find(z=>z.name===m);HIST_RAW.push([(d<'80'?2000:1900)+ +d.slice(0,2),+d.slice(2),t,st?st.id:'',m,GENRES[g].id,PF[p],+sc,+sa]);});
+HIST_RAW.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+
+{ const OV={'Lode Runner':'Apple II','Elite':'BBC Micro','SimCity':'Macintosh','Prince of Persia':'Apple II','Myst':'Macintosh','Tetris':'Electronika 60'};
+  HIST_RAW.forEach(r=>{ if(r[6]==='PC / Steam') r[6]=OV[r[2]]||(r[0]<1996?'IBM PC (MS-DOS)':'Windows PC'); }); }
+const DEFAULT_CREATORS = [
+  { id:'miyamoto', role:'director', studioId:'nintendo', name:'미야모토 시게루',   debut:1980, fee:18000, boost:'액션' },
+  { id:'suzuki',   role:'director', studioId:'sega',     name:'스즈키 유',         debut:1983, fee:16000, boost:'레이싱' },
+  { id:'sakaguchi',role:'director', studioId:'square',   name:'사카구치 히로노부', debut:1986, fee:20000, boost:'RPG' },
+  { id:'kojima',   role:'director', studioId:'konami',   name:'코지마 히데오',     debut:1986, fee:25000, boost:'어드벤처' },
+  { id:'mikami',   role:'director', studioId:'capcom',   name:'미카미 신지',       debut:1994, fee:24000, boost:'공포' },
+  { id:'miyazaki', role:'director', studioId:'from',     name:'미야자키 히데타카', debut:2004, fee:32000, boost:'RPG' },
+  { id:'samlake',  role:'director', studioId:'remedy',   name:'샘 레이크',         debut:1995, fee:26000, boost:'슈터/FPS' },
+  { id:'amano',    role:'artist',   studioId:'square',   name:'아마노 요시타카',   debut:1980, fee:14000, boost:'RPG' },
+  { id:'shinkawa', role:'artist',   studioId:'kojima',   name:'신카와 요지',       debut:1994, fee:22000, boost:'SF/우주' },
+  { id:'soejima',  role:'artist',   studioId:'atlus',    name:'소에지마 시게노리', debut:1995, fee:20000, boost:'RPG' },
+  { id:'koshiro',  role:'composer', studioId:'sega',     name:'코시로 유조',       debut:1980, fee:10000, boost:'액션' },
+  { id:'uematsu',  role:'composer', studioId:'square',   name:'우에마츠 노부오',   debut:1986, fee:18000, boost:'RPG' },
+  { id:'yamaoka',  role:'composer', studioId:'konami',   name:'야마오카 아키라',   debut:1994, fee:20000, boost:'공포' },
+  { id:'okabe',    role:'composer', studioId:'square',   name:'오카베 케이이치',   debut:2004, fee:22000, boost:'어드벤처' },
+  { id:'mick',     role:'composer', studioId:'id',       name:'믹 고든',           debut:2006, fee:24000, boost:'슈터/FPS' },
+  { id:'larkin',   role:'composer', studioId:'cherry',   name:'크리스토퍼 라킨',   debut:2014, fee:18000, boost:'어드벤처' }
+];
+
+[['d',80,'요코이 군페이',10],['d',80,'이와타니 토루',10],['d',80,'리처드 개리엇',1],['d',82,'시드 마이어',8],['d',83,'호리이 유지',1],['d',84,'윌 라이트',7],['d',84,'나카 유지',0],['d',84,'조던 메크너',0],['d',89,'피터 몰리뉴',8],['d',90,'존 카맥',3],['d',90,'팀 셰이퍼',2],['d',94,'토드 하워드',1],['d',94,'카미야 히데키',0],['d',96,'아오누마 에이지',2],['d',97,'우에다 후미토',2],['d',103,'요코오 타로',1],['d',104,'닐 드럭만',2],['d',115,'토비 폭스',1],['d',116,'에릭 바론',7],['a',85,'야스다 아키라',9],['a',86,'토리야마 아키라',1],['a',87,'이나후네 케이지',0],['a',91,'노무라 테츠야',1],['a',117,'아리 깁슨',0],['c',80,'다나카 히로카즈',10],['c',84,'콘도 코지',10],['c',86,'스기야마 코이치',1],['c',88,'시모무라 요코',9],['c',95,'미츠다 야스노리',1],['c',97,'제러미 소울',1],['c',97,'마이클 지아키노',3],['c',111,'대런 코브',0],['c',113,'구스타보 산타올라야',2],['c',118,'레나 레인',0]].forEach(([r,y,name,g],i)=>{if(!DEFAULT_CREATORS.some(c=>c.name===name))DEFAULT_CREATORS.push({id:'n'+i,role:{d:'director',a:'artist',c:'composer'}[r],studioId:'',name,debut:1900+y,fee:10000+(i%6)*2500,boost:GENRES[g].label});});
+
+const TROPHIES = [
+  { id:'first',   icon:'🎉', name:'첫 작품 출시',     desc:'첫 번째 게임을 세상에 공개' },
+  { id:'chart1',  icon:'🥇', name:'월간 차트 1위',   desc:'실제 명작들을 제치고 판매 1위' },
+  { id:'beat_re', icon:'🔥', name:'실제 명작 추월',   desc:'90점 이상 명작이 나온 해에 더 높은 평점' },
+  { id:'s90',     icon:'🌟', name:'90점 돌파',       desc:'평균 평점 90점 이상 달성' },
+  { id:'goty',    icon:'🏆', name:'GOTY 수상',       desc:'연말 올해의 게임상 수상' },
+  { id:'cult',    icon:'💜', name:'컬트 명작',       desc:'평점 72+ & 비평가 편차 10+' },
+  { id:'eng5',    icon:'⚙️', name:'자체 엔진 Lv.5',  desc:'엔진 모듈 Lv.5 달성' },
+  { id:'lic5k',   icon:'💼', name:'엔진 로열티 왕',  desc:'월 엔진 수익 $5,000 돌파' },
+  { id:'ma_stake',icon:'📈', name:'첫 지분 투자',    desc:'게임사 지분 30% 첫 투자' },
+  { id:'ma_1',    icon:'🏢', name:'첫 게임사 인수',  desc:'게임사 100% 완전 인수' },
+  { id:'ma_3',    icon:'👑', name:'IP 제국',         desc:'3개 이상의 게임사 완전 인수' },
+  { id:'ma_ip',   icon:'🔄', name:'공식 IP 속편',    desc:'인수한 자회사 IP로 신작 출시' },
+  { id:'sub_hit', icon:'💰', name:'자회사 대박',     desc:'자회사 실제 게임 출시 수익 수령' },
+  { id:'era90',   icon:'📺', name:'90년대 생존',     desc:'1990년대 이상에 게임 출시' },
+  { id:'era20',   icon:'🌐', name:'현대 게임 명가',  desc:'2020년대 이상에 게임 출시' },
+  { id:'multi',   icon:'📦', name:'멀티플랫폼',     desc:'동시 2종 이상 콘솔 출시' }
+];
+
+const EXAMPLES = [
+  { title:'네온 빗길의 그림자', main:'action', sub:'scifi', syn:'비 내리는 사이버펑크 네온 도시에서 기억을 잃은 탐정이 단서를 추적한다. 하지만 자정이 되면 도시의 모든 AI가 그를 사냥한다.' },
+  { title:'잿빛 성채의 서약', main:'rpg', sub:'adventure', syn:'안개 낀 고딕 성채와 무너진 유적을 오르며 잃어버린 왕국의 진실을 밝히는 서사 RPG.' },
+  { title:'버려진 병동의 주파수', main:'horror', sub:'adventure', syn:'전기가 끊긴 폐쇄 병동 복도에서 라디오 잡음만 듣고 탈출해야 하는 생존 공포.' }
+];
+
+/* =====================================================================
+   2. STATE & HELPERS
+   ===================================================================== */
+function josa(word, pair) {
+  const s = String(word||'').trim(); if (!s) return '';
+  const code = s.replace(/['"”’)\]\s]+$/g,'').charCodeAt(s.length-1);
+  const jong = (code>=0xAC00 && code<=0xD7A3) ? (code-0xAC00)%28 : 0;
+  const b = jong !== 0;
+  const m = { '은/는':b?'은':'는', '이/가':b?'이':'가', '을/를':b?'을':'를', '과/와':b?'과':'와', '으로/로':(b&&jong!==8)?'으로':'로' };
+  return s + (m[pair]||'');
+}
+function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtCash(n) { return (n<0?'-':'') + '$' + Math.abs(Math.round(n)).toLocaleString('en-US'); }
+function fmtUnits(n) {
+  if (n>=1e8) return `${(n/1e8).toFixed(1)}억 장`;
+  if (n>=1e4) return `${Math.round(n/1e4).toLocaleString('ko-KR')}만 장`;
+  return `${Math.round(n).toLocaleString('ko-KR')}장`;
+}
+function fmtShort(n) {   // 상단 표시용: 백만 달러부터 '만' 단위
+  const a = Math.abs(n), sign = n<0?'-':'';
+  if (a>=1e8) return `${sign}$${(a/1e8).toFixed(1)}억`;
+  if (a>=1e6) return `${sign}$${Math.floor(a/1e4).toLocaleString('ko-KR')}만`;
+  return fmtCash(n);
+}
+function fnv(str) {
+  let h = 2166136261;
+  for (let i=0;i<str.length;i++) { h^=str.charCodeAt(i); h=Math.imul(h,16777619); }
+  return h>>>0;
+}
+function rng(seed) {
+  let s = seed>>>0;
+  return () => { s=(s+0x6D2B79F5)>>>0; let t=Math.imul(s^(s>>>15),1|s); t=(t+Math.imul(t^(t>>>7),61|t))^t; return ((t^(t>>>14))>>>0)/4294967296; };
+}
+
+function defaultState() {
+  return {
+    company: '',
+    year: 1980, month: 1, monthPct: 0, speed: 1, soundOn: true,
+    cash: 75000, fans: 0,
+    showAllCons: false, caseEraOverride: 'auto',
+    maFilter: 'all',
+    engine: { name:'MyEngine', licensing:true, mods:{ render:1, opt:1, action:1, story:1, audio:1, license:1 } },
+    ownedCommercial: [], equippedEngine: 'custom',
+    ownership: {},   // studioId -> 0 | 30 | 100
+    studioBoost: {}, // studioId -> multiplier
+    studioDisc: {},  // studioId -> boolean discount chance
+    customCreators: [],
+    archive: [],
+    trophies: {},
+    draft: { title:'', mainGenre:'action', subGenre:'', synopsis:'', platforms:['arc80'], ipName:'', ad:'none', collab:{director:'',artist:'',composer:''} }
+  };
+}
+
+let state = defaultState();
+let currentTab = 'create';
+let customCoverImg = null;
+let autoPaused = false;
+let sheetTimer = null;
+let audioCtx = null;
+let activeReport = null;
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) state = { ...defaultState(), ...JSON.parse(raw) };
+  } catch {}
+}
+function saveState() { try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {} }
+
+function playSfx(k) {
+  if (!state.soundOn) return;
+  try {
+    if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+    if (!audioCtx) return;
+    if (audioCtx.state==='suspended') audioCtx.resume().catch(()=>{});
+    const t = audioCtx.currentTime;
+    const tone = (f, d, g=0.04, dl=0) => {
+      const o = audioCtx.createOscillator(), gn = audioCtx.createGain();
+      o.type = state.year<1992 ? 'triangle' : 'sine';
+      o.frequency.setValueAtTime(f, t+dl);
+      gn.gain.setValueAtTime(0.0001, t+dl);
+      gn.gain.exponentialRampToValueAtTime(g, t+dl+0.01);
+      gn.gain.exponentialRampToValueAtTime(0.0001, t+dl+d);
+      o.connect(gn); gn.connect(audioCtx.destination);
+      o.start(t+dl); o.stop(t+dl+d+0.02);
+    };
+    if (k==='click') tone(560,0.05,0.028);
+    else if (k==='flip') { tone(430,0.06,0.032); tone(640,0.07,0.032,0.03); }
+    else if (k==='win') { [523,659,784,1046].forEach((f,i)=>tone(f,0.19,0.045,i*0.06)); }
+    else if (k==='buy') { [440,554,659,880].forEach((f,i)=>tone(f,0.16,0.04,i*0.05)); }
+  } catch {}
+}
+
+function toast(msg, kind='') {
+  const w = document.getElementById('toastWrap');
+  const el = document.createElement('div');
+  el.className = 'toast ' + kind; el.textContent = msg;
+  w.appendChild(el);
+  setTimeout(()=>{ el.style.opacity='0'; el.style.transition='opacity 0.25s'; setTimeout(()=>el.remove(),260); }, 3400);
+}
+
+function unlock(id) {
+  if (state.trophies[id]) return;
+  const t = TROPHIES.find(x=>x.id===id); if (!t) return;
+  state.trophies[id] = true;
+  toast(`🏅 트로피: ${t.icon} ${t.name}`, 'good');
+  playSfx('win');
+}
+
+function getGenre(id) { return GENRES.find(g=>g.id===id) || GENRES[0]; }
+function getConsole(id) { return CONSOLES.find(c=>c.id===id) || CONSOLES[0]; }
+const isHired=id=>id.startsWith('cc_')||(state.hired||[]).includes(id);
+const hireCost=c=>Math.round(c.fee*({100:0.5,30:0.8}[getStudioOwn(c.studioId)]||1));
+let hireRole='director', hireOpen=false;
+function renderHire(){
+  let box=document.getElementById('hireBox');
+  if(!box){
+    box=document.createElement('div'); box.className='card'; box.id='hireBox'; document.getElementById('adCard').after(box);
+    box.addEventListener('click',e=>{ if(e.target.dataset.hrole){ hireRole=e.target.dataset.hrole; renderHire(); return; } const c=allCreators().find(x=>x.id===e.target.dataset.hire); if(!c||state.cash<hireCost(c)) return; state.cash-=hireCost(c); (state.hired=state.hired||[]).push(c.id); playSfx('buy'); toast(`🤝 ${c.name} 영입!`,'good'); saveState(); renderAll(); });
+  }
+  const all=allCreators(), now=all.filter(c=>c.role===hireRole&&c.debut<=state.year).sort((a,b)=>a.debut-b.debut), R={director:'디렉터',artist:'아트',composer:'음악'}; let era=0;
+  box.innerHTML=`<details ${hireOpen?'open':''}><summary>🤝 크리에이터 영입 <small>눌러서 펼치기</small></summary><p class="card-sub">영입하면 위 선택 목록에 나타납니다. ${all.filter(c=>c.role===hireRole).length-now.length}명은 이후 연도에 등장합니다.</p><div style="display:flex;gap:8px;margin-top:12px;">${Object.entries(R).map(([k,v])=>`<button class="btn ${k===hireRole?'btn-brand':''}" style="flex:1" data-hrole="${k}">${v}</button>`).join('')}</div>`+now.map(c=>{
+    const e=Math.floor(c.debut/10)*10, head=e!==era?`<h3>${era=e}년대</h3>`:'', has=isHired(c.id);
+    return head+`<div class="tk"><span><b>${esc(c.name)}</b><small>${R[c.role]} · ${c.boost} · ${c.debut}년 데뷔</small></span><button class="btn btn-sm ${has?'':'btn-brand'}" data-hire="${c.id}" ${has||state.cash<hireCost(c)?'disabled':''}>${has?'영입 완료':'영입 '+fmtCash(hireCost(c))}</button></div>`;}).join('')+'</details>';
+  box.querySelector('details').ontoggle=e=>{ hireOpen=e.target.open; };
+}
+function allCreators() { return [...DEFAULT_CREATORS, ...state.customCreators]; }
+function getStudioOwn(sid) { return state.ownership[sid] || 0; }
+function getStudioVal(st) {
+  const years = Math.max(0, state.year - st.year);
+  const growth = 1 + Math.min(2.6, years * 0.045);
+  const boost = state.studioBoost[st.id] || 1;
+  const disc = state.studioDisc[st.id] ? 0.75 : 1;
+  return Math.round(st.baseVal * growth * boost * disc);
+}
+function getStudioMonthly(st) {
+  const years = Math.max(0, state.year - st.year);
+  const boost = state.studioBoost[st.id] || 1;
+  return Math.round(st.monthly * (1 + Math.min(1.8, years * 0.03)) * boost);
+}
+function ownedStudiosCount() { return STUDIOS.filter(s=>getStudioOwn(s.id)===100).length; }
+function getOwnedIPs() {
+  const ips = [];
+  STUDIOS.forEach(s => { if (getStudioOwn(s.id)===100) s.ips.forEach(ip => ips.push({ label:`${ip} (${s.name})`, name:ip })); });
+  state.archive.forEach(a => ips.push({ label:`${a.title} (자작)`, name:a.title }));
+  return ips;
+}
+function getTier() {
+  const oc = ownedStudiosCount();
+  if (oc >= 5 || state.cash >= 2000000) return '글로벌 메가 그룹';
+  if (oc >= 2 || state.cash >= 600000)  return '퍼블리셔 그룹';
+  if (oc >= 1 || state.cash >= 220000)  return '중견 개발사';
+  if (state.archive.length >= 2 || state.fans >= 5000) return '독립 스튜디오';
+  return '1인 작업실';
+}
+function getEngStats() {
+  const L=1+Math.min(4,Math.floor((state.tech||[]).length/12));
+  for (const m in state.engine.mods) state.engine.mods[m]=Math.max(state.engine.mods[m],L);
+  const m = state.engine.mods;
+  return {
+    ver: `v${m.render}.${m.opt}`,
+    gfxCap: clamp(26 + m.render * 15, 26, 100),
+    maxGen: clamp(2 + m.render, 3, 9),
+    bugDef: Math.max(0, 14 - m.opt * 2),
+    actB: m.action * 2,
+    stoB: m.story * 2,
+    audB: m.audio,
+    fanMult: 1 + m.audio * 0.05,
+    royalty: state.engine.licensing ? Math.round(m.license * 1400 + (m.render+m.opt)*240) : 0
+  };
+}
+function getEquippedEng() {
+  if (state.equippedEngine === 'custom') {
+    const s = getEngStats();
+    return { id:'custom', name:`${state.engine.name} ${s.ver}`, gfxCap:s.gfxCap, maxGen:s.maxGen, bonus:s.audB, royalty:0, isCustom:true };
+  }
+  return COMMERCIAL_ENGINES.find(e=>e.id===state.equippedEngine) || COMMERCIAL_ENGINES[0];
+}
+function releasedHistGames() {
+  return HIST_RAW.filter(r => r[0] < state.year || (r[0] === state.year && r[1] <= state.month))
+    .map(r => ({ year:r[0], month:r[1], title:r[2], studioId:r[3], studioName:r[4], genre:r[5], platform:r[6], score:r[7], sales:r[8]*1000 }));
+}
+function trendGenre() { return GENRES[(state.year*4 + Math.floor((state.month-1)/3)) % GENRES.length]; }
+
+/* =====================================================================
+   3. TIME (속도 버튼으로 자동 진행 + '다음 달' 버튼)
+   ===================================================================== */
+const TECH=`8001g타일맵 그래픽;8006g컬러 스프라이트;8010a추적 패턴 AI;8103c점프 조작;8109t디스크 세이브;8201s전용 사운드 칩;8208g아이소메트릭 시점;8303g패럴랙스 스크롤;8307g레이저디스크 영상;8308sMIDI;8407g와이어프레임 3D;8411c십자 키;8509g부드러운 횡스크롤;8512g스프라이트 확대·축소;8602t배터리 백업 세이브;8611t메모리 매퍼 칩;8705sFM 음원;8710tCD-ROM;8804g플랫 셰이딩 폴리곤;8904n휴대기 통신 케이블;9011g회전·확대 배경(Mode 7);9103gVGA 256색;9108s샘플링 음원;9111s상황 반응 음악;9205g레이캐스팅 3D;9301g텍스처 매핑;9312nLAN 대전;9403g3D 캐릭터 애니메이션;9412sCD 음악 스트리밍;9509t상용 3D 미들웨어;9606c아날로그 스틱;9610g3D 가속 카드;9611a3D 카메라 제어;9704c진동 피드백;9709n대규모 온라인(MMO);9811a은신 시야·청각 AI;9811p래그돌 물리;9901s5.1 서라운드;0001g픽셀 셰이더;0003tDVD 매체;0111a분대 전술 AI;0204n콘솔 온라인 서비스;0309t디지털 배포;0403g노멀 매핑;0411p물리 엔진 퍼즐;0412c터치스크린;0511gHDR 조명;0611c모션 컨트롤;0611g통합 셰이더;0707a행동 트리;0711g앰비언트 오클루전;0803t블루레이;0807t모바일 앱 스토어;0904p실시간 지형 파괴;1011c카메라 동작 인식;1103g무안경 3D;1105t클라우드 세이브;1109g디퍼드 렌더링;1203n클라우드 게이밍;1303g물리 기반 렌더링(PBR);1311n실황 방송 공유;1403g포토그래메트리;1501a절차적 월드 생성;1603c룸스케일 VR;1611gHDR 출력;1703n배틀로얄 서버;1808g실시간 레이 트레이싱;1902gAI 업스케일(DLSS);1910n크로스 플레이;2005g가상 지오메트리(Nanite);2006g동적 전역 조명(Lumen);2011t초고속 SSD 스트리밍;2011c적응형 트리거;2011s3D 오디오;2106g오픈 업스케일(FSR);2210gAI 프레임 생성;2303a생성형 AI 대사 도구;2309g패스 트레이싱;2406a음성 대화 AI NPC;2501g멀티 프레임 생성;2506c마우스 모드 컨트롤러;2603g신경망 렌더링`.split(';').map(x=>({id:x,y:(x<'80'?2000:1900)+ +x.slice(0,2),m:+x.slice(2,4),c:x[4],n:x.slice(5)}));
+const CAT={g:'그래픽',s:'사운드',a:'AI',p:'물리',n:'네트워크',c:'조작',t:'저장·제작'};
+const techCost=t=>Math.round(20*Math.pow(1.075,t.y-1980))*100;
+const techBonus=()=>Math.min(12,Math.floor((state.tech||[]).length/4));
+const techOpen={};
+function renderTech(){
+  let box=document.getElementById('techBox');
+  if(!box){
+    box=document.createElement('div'); box.className='card'; box.id='techBox'; document.getElementById('panel-engine').appendChild(box);
+    box.addEventListener('click',e=>{ const t=TECH.find(x=>x.id===e.target.dataset.tech); if(!t||state.cash<techCost(t)) return; state.cash-=techCost(t); (state.tech=state.tech||[]).push(t.id); playSfx('buy'); saveState(); renderAll(); });
+  }
+  const have=state.tech||[], now=state.year*12+state.month;
+  const row=t=>{ const done=have.includes(t.id), open=t.y*12+t.m<=now;
+    return `<div class="tk"><span><b>${t.n}</b><small>${t.y}년 ${t.m}월 · ${CAT[t.c]}</small></span><button type="button" class="btn btn-sm ${open&&!done?'btn-brand':''}" data-tech="${t.id}" ${done||!open||state.cash<techCost(t)?'disabled':''}>${done?'완료':open?'연구 '+fmtCash(techCost(t)):'아직 없음'}</button></div>`; };
+  const ready=TECH.filter(t=>!have.includes(t.id) && t.y*12+t.m<=now), done=TECH.filter(t=>have.includes(t.id)), later=TECH.filter(t=>!have.includes(t.id) && t.y*12+t.m>now);
+  const fold=(key,title,list)=>list.length?`<details data-fold="${key}" ${techOpen[key]?'open':''}><summary>${title} ${list.length}개 <small>눌러서 펼치기</small></summary>${list.map(row).join('')}</details>`:'';
+  box.innerHTML=`<h2 class="card-title">기술 연구</h2><p class="card-sub">연구 ${have.length}/${TECH.length} · 신작 평점 +${techBonus()} (4개마다 +1, 최대 +12) · 12개마다 자체 엔진 레벨 상승</p>
+    <h3>지금 연구할 수 있는 기술 ${ready.length}개</h3>${ready.map(row).join('')||'<div class="help">지금은 없습니다. 다음 달로 넘어가 보세요.</div>'}`
+    + fold('done','완료한 기술',done) + fold('later','앞으로 나올 기술',later);
+  box.querySelectorAll('[data-fold]').forEach(d=>d.ontoggle=()=>{ techOpen[d.dataset.fold]=d.open; });
+}
+/* ---------- 광고 · 판매량 · 경쟁 ---------- */
+const ADS = [
+  { id:'none',   ico:'🤫', cost:0,       mult:1,   label:()=>'광고 없이' },
+  { id:'mag',    ico:'📰', cost:5000,    mult:1.3, label:y=>y<2000?'게임 잡지 광고':y<2010?'웹진 배너 광고':'SNS 광고' },
+  { id:'tv',     ico:'📺', cost:40000,   mult:1.9, label:y=>y<2010?'TV 광고':'TV·유튜브 광고' },
+  { id:'nation', ico:'🏙️', cost:300000,  mult:2.5, label:()=>'전국 캠페인' },
+  { id:'global', ico:'🌍', cost:2000000, mult:3.2, label:()=>'글로벌 대작 마케팅' }
+];
+const adOf = id => ADS.find(a=>a.id===id) || ADS[0];
+const adCost = a => Math.round(a.cost*(1+(state.year-1980)*0.1)/100)*100;   // 해마다 광고 단가 상승
+const adQuality = score => clamp((score-50)/30, 0.2, 1.2);                   // 좋은 게임일수록 광고가 잘 먹힘
+const adEffect = (a, score) => 1 + (a.mult-1)*adQuality(score);
+const ratingMult = score => clamp(Math.pow(score/72, 4), 0.1, 4);            // 72점 = 기준(×1)
+const isOverhype = (a, score) => score<65 && a.mult>=1.9;
+
+function simulateSales(weekly, score, ad, ipName) {
+  const R = ratingMult(score), A = adEffect(ad, score), hype = isOverhype(ad, score);
+  const decay = clamp(0.58-(score-72)*0.012, 0.32, 0.95) + (hype?0.35:0);    // 평점이 높을수록 천천히 식음
+  const sales = []; let total = 0;
+  for (let w=1; w<=24; w++) {
+    const curve = w===1 ? 2.1 : Math.max(0.08, 1.8*Math.pow(w,-decay));
+    const adW = 1 + (A-1)*(w<=4 ? 1 : Math.max(0.3, Math.pow(0.88, w-4)));   // 광고 효과는 5주차부터 감소
+    const u = Math.max(500, Math.round(weekly*R*adW*(ipName?1.25:1)*curve));
+    total += u; sales.push({ w, units:u });
+  }
+  const tail = hype ? 0.7 : clamp(0.85+(score-72)*0.004, 0.75, 0.93);
+  return { sales, total, tail, hype };
+}
+
+function baseUnitsAt(a, k) {
+  const four = i => a.result.sales.slice(i,i+4).reduce((n,x)=>n+x.units,0);
+  return k<6 ? four(k*4) : Math.round(four(20)*Math.pow(a.result.tail||0.85, k-5));
+}
+function histOf(a) { if (!a.hist) a.hist = Array.from({length:a.sm||0}, (_,k)=>baseUnitsAt(a,k)); return a.hist; }
+function sellMonth(a){
+  const r=a.result, hist=histOf(a); let u=baseUnitsAt(a, a.sm);
+  if (a.boost && a.boost.left>0) { u=Math.round(u*a.boost.mult); a.boost.left--; }
+  const cash=Math.round(r.net*u/r.totalUnits);
+  hist.push(u); a.sm++; a.sold+=u; state.cash+=cash; state.fans+=Math.round(u*.045*(a.fm||1)); return cash;
+}
+
+const companyName = () => state.company || '내 스튜디오';
+const nowIdx = () => state.year*12 + state.month;
+const relIdx = r => r[0]*12 + r[1];
+// 실제 게임의 월별 판매량: 총판매량의 55%가 2년에 걸쳐 팔리고, 평점이 높을수록 오래 팔린다고 가정
+function realUnits(r, age) {
+  if (age<0 || age>23) return 0;
+  const k = clamp(0.62+(r[7]-70)*0.01, 0.6, 0.9);
+  return Math.round(r[8]*1000*0.55*(1-k)*Math.pow(k,age)/(1-Math.pow(k,24)));
+}
+function realRow(r) {
+  const age = nowIdx()-relIdx(r); let total = 0;
+  for (let i=0; i<=Math.min(age,23); i++) total += realUnits(r,i);
+  return { title:r[2], studioId:r[3], studioName:r[4], genre:r[5], platform:r[6], year:r[0], month:r[1], score:r[7], sales:total, monthly:realUnits(r,age), isP:false };
+}
+function myRow(a) {
+  const age = nowIdx()-(a.year*12+a.month);
+  return { title:a.title, studioName:companyName(), genre:a.mainGenre, platform:getConsole(a.platforms[0]).name, year:a.year, month:a.month,
+    score:Math.round(a.result.avg), sales:a.sold ?? a.result.totalUnits, monthly:(age>=0 && age<(a.sm||0)) ? histOf(a)[age] : 0, isP:true, ref:a };
+}
+// 내 작품과 같은 시기(3개월 전 ~ 5개월 뒤)에 나온 게임들
+function rivalsOf(g) {
+  const gi = g.year*12+g.month, near = i => i>=gi-3 && i<=gi+5;
+  let real = HIST_RAW.filter(r=>near(relIdx(r)) && relIdx(r)<=nowIdx());
+  if (real.length<4) real = HIST_RAW.filter(r=>relIdx(r)<=Math.min(nowIdx(), gi+5)).slice(-4);
+  return [...state.archive.filter(a=>near(a.year*12+a.month)).map(myRow), ...real.map(realRow)];
+}
+// 이번 달에 팔리고 있는 모든 게임
+function marketRows() {
+  const real = HIST_RAW.filter(r=>{ const age=nowIdx()-relIdx(r); return age>=0 && age<24; });
+  return [...state.archive.map(myRow), ...real.map(realRow)].filter(x=>x.monthly>0);
+}
+const rankOf = (rows, me, key) => 1 + rows.filter(x=>x[key]>me[key]).length;
+
+function rankTable(rows, key, limit) {
+  const sorted = [...rows].sort((a,b)=>b[key]-a[key] || b.sales-a.sales);
+  const shown = sorted.filter((x,i)=>i<limit || x.isP);
+  const max = Math.max(1, ...sorted.map(x=>x[key]));
+  const units = n => n ? fmtUnits(n) : '-';
+  const html = shown.map((x,i)=>{
+    const rk = rankOf(sorted,x,key);
+    const val = key==='score' ? `${x.score}점` : units(x[key]);
+    const sub = key==='monthly' ? `누적 ${units(x.sales)}` : key==='score' ? `누적 ${units(x.sales)}` : `이번 달 ${units(x.monthly)}`;
+    return `<button type="button" class="rk ${x.isP?'me':''}" data-row="${i}">
+      <span class="rk-no num">${rk===1?'🥇':rk===2?'🥈':rk===3?'🥉':rk}</span>
+      <span class="rk-mid"><b>${x.isP?'<span class="my-tag">내 게임</span>':''}${esc(x.title)}</b>
+        <small>${esc(x.studioName)}${key==='score'?'':` · 평점 ${x.score}`}</small>
+        <span class="rk-bar"><i style="width:${Math.max(2,Math.round(x[key]/max*100))}%"></i></span></span>
+      <span class="rk-val num"><b>${val}</b><small>${sub}</small></span>
+    </button>`;
+  }).join('') || '<div class="help" style="text-align:center;">지금 팔리는 게임이 없습니다.</div>';
+  return { html, shown };
+}
+
+let compSel = null, compSort = 'sales';
+
+// 출시 후 추가 광고: 3개월 동안 판매 증가, 작품당 3번, 출시 1년 안에만
+function reAdOffer(g, a) {
+  const used = g.adUses||0, mult = 1 + (a.mult-1)*adQuality(g.result.avg)*0.5/(1+used);
+  let extra = 0;
+  for (let k=g.sm; k<Math.min(24,g.sm+3); k++) extra += Math.round(baseUnitsAt(g,k)*(mult-1));
+  return { mult, extra, cost:Math.round(adCost(a)*0.6/100)*100, gain:Math.round(g.result.net*extra/g.result.totalUnits) };
+}
+function buyReAd(g, id) {
+  const o = reAdOffer(g, adOf(id));
+  if (state.cash<o.cost || (g.boost && g.boost.left>0) || (g.adUses||0)>=3 || !(g.sm>0 && g.sm<=12)) return;
+  state.cash -= o.cost; g.adUses = (g.adUses||0)+1; g.adSpent = (g.adSpent||0)+o.cost; g.boost = { left:3, mult:o.mult };
+  playSfx('buy'); toast(`📣 광고 집행! 다음 달부터 3개월 판매 ×${o.mult.toFixed(2)}`, 'good'); saveState(); renderAll();
+}
+function renderReAd(g) {
+  const box = document.getElementById('compAd');
+  if (!g) { box.innerHTML = ''; return; }
+  const head = `<h3 style="color:var(--ink);font-size:16px;margin:18px 0 4px;">📣 『${esc(g.title)}』 추가 광고</h3>`;
+  const note = t => head + `<div class="help">${t}</div>`;
+  if (!(g.sm>0 && g.sm<=12)) { box.innerHTML = note('출시 후 1년이 지나 광고할 수 없습니다.'); return; }
+  if (g.boost && g.boost.left>0) { box.innerHTML = note(`광고 진행 중: 앞으로 ${g.boost.left}개월 동안 판매 ×${g.boost.mult.toFixed(2)}`); return; }
+  if ((g.adUses||0)>=3) { box.innerHTML = note('추가 광고는 작품당 3번까지입니다.'); return; }
+  box.innerHTML = note(`다음 달부터 3개월 적용 · ${(g.adUses||0)+1}/3회차 (반복할수록 효과 감소)`) + ADS.slice(1).map(a=>{
+    const o = reAdOffer(g,a);
+    return `<div class="tk"><span><b>${a.ico} ${a.label(state.year)}</b><small>×${o.mult.toFixed(2)} · 약 +${fmtUnits(o.extra)} · 예상 손익 <b style="color:${o.gain>=o.cost?'#5EE0AD':'#FF8FA0'};">${o.gain>=o.cost?'+':''}${fmtCash(o.gain-o.cost)}</b></small></span>
+      <button type="button" class="btn btn-sm btn-brand" data-readd="${a.id}" ${state.cash<o.cost?'disabled':''}>${fmtCash(o.cost)}</button></div>`;
+  }).join('');
+  box.querySelectorAll('[data-readd]').forEach(b=>b.addEventListener('click',()=>buyReAd(g, b.dataset.readd)));
+}
+
+function openCompany() {
+  const has = !!state.company;
+  document.getElementById('coTitle').textContent = has ? '회사 이름 바꾸기' : '게임 회사를 설립하세요';
+  document.getElementById('btnCoOk').textContent = has ? '저장' : '설립하기';
+  document.getElementById('btnCoCancel').style.display = has ? '' : 'none';
+  document.getElementById('coName').value = state.company;
+  document.getElementById('coModal').classList.add('open');
+  document.getElementById('coName').focus();
+}
+function closeCompany() { document.activeElement?.blur(); autoPaused=false; document.getElementById('coModal').classList.remove('open'); }
+
+function advanceMonth(auto) {
+  state.monthPct = 0;
+  document.getElementById('monthBarFill').style.width = '0%';
+  const prevY = state.year;
+  const before = marketRows();
+  const prevRank = new Map(before.filter(x=>x.isP).map(x=>[x.ref.id, rankOf(before,x,'monthly')]));
+  state.month++;
+  if (state.month > 12) { state.month = 1; state.year++; }
+
+  // Monthly engine + M&A passive income
+  let maIncome = 0;
+  STUDIOS.forEach(st => {
+    const own = getStudioOwn(st.id);
+    if (own === 100) maIncome += getStudioMonthly(st);
+    else if (own === 30) maIncome += Math.round(getStudioMonthly(st) * 0.30);
+  });
+  const royalty = getEngStats().royalty;
+  state.cash += royalty + maIncome;
+  const sold = state.archive.reduce((n,a)=>n+(a.sm>0&&a.sm<24?sellMonth(a):0),0);
+  const news = [];
+
+  // Random discount event (-25% buyout opportunity)
+  if (Math.random() < 0.14) {
+    const avail = STUDIOS.filter(s => s.year <= state.year && getStudioOwn(s.id) < 100);
+    if (avail.length) {
+      const pick = avail[Math.floor(Math.random()*avail.length)];
+      state.studioDisc[pick.id] = true;
+      news.push(`📉 ${pick.name} 인수가 25% 할인`);
+    }
+  }
+
+  // Real historical releases this month
+  const rels = HIST_RAW.filter(r => r[0] === state.year && r[1] === state.month);
+  let subProfit = 0;
+  rels.forEach(r => {
+    if (getStudioOwn(r[3]) !== 100) return;
+    const profit = Math.round(r[8] * 4.5);
+    state.cash += profit; subProfit += profit;
+    unlock('sub_hit');
+    news.push(`🏢 자회사 신작 『${r[2]}』 +${fmtCash(profit)}`);
+  });
+
+  const rows = marketRows();
+  const mine = rows.filter(x=>x.isP).map(x=>({ x, rank:rankOf(rows,x,'monthly'), prev:prevRank.get(x.ref.id) }));
+  if (mine.some(m=>m.rank===1)) unlock('chart1');
+
+  if (state.year > prevY) openGoty(prevY);
+  saveState(); renderAll();
+  showMonthSheet({ sold, maIncome:maIncome+subProfit, royalty, mine, total:rows.length, rels, news }, auto);
+}
+
+function showMonthSheet({ sold, maIncome, royalty, mine, total, rels, news }, auto) {
+  const move = m => m.prev===undefined ? '' : m.prev>m.rank ? `<span class="up">▲${m.prev-m.rank}</span>` : m.prev<m.rank ? `<span class="down">▼${m.rank-m.prev}</span>` : '<span class="ms-sub">유지</span>';
+  const parts = [['게임 판매',sold],['자회사',maIncome],['엔진',royalty]].filter(p=>p[1]>0).map(p=>`${p[0]} ${fmtCash(p[1])}`).join(' · ');
+  document.getElementById('msTitle').textContent = `📅 ${state.year}년 ${state.month}월 소식`;
+  document.getElementById('msBody').innerHTML =
+    `<div class="ms-cash num">+${fmtCash(sold+maIncome+royalty)}</div><div class="ms-sub">${parts||'이번 달 수입 없음'}</div>` +
+    (mine.length ? `<h4>내 게임 · 이번 달 판매 순위 (${total}작품 중)</h4>` + mine.sort((a,b)=>a.rank-b.rank).slice(0,3).map(m=>`<div class="ms-row"><span>${esc(m.x.title)} <span class="ms-sub">${fmtUnits(m.x.monthly)}</span></span><b>${m.rank}위 ${move(m)}</b></div>`).join('') : '') +
+    (rels.length ? `<h4>이번 달 새로 나온 게임</h4>` + rels.map(r=>`<div class="ms-row"><span>${esc(r[2])}</span><b>${r[7]}점</b></div>`).join('') : '') +
+    (news.length ? `<h4>그 밖의 소식</h4>` + news.map(n=>`<div class="ms-row"><span>${esc(n)}</span></div>`).join('') : '');
+  const sheet = document.getElementById('monthSheet'); sheet.hidden = false; sheet.scrollTop = 0;
+  clearTimeout(sheetTimer); if (auto) sheetTimer = setTimeout(hideSheet, 8000);   // 자동 진행 때는 8초 뒤 닫힘
+}
+const hideSheet = () => { document.getElementById('monthSheet').hidden = true; };
+
+// 1x = 한 달에 5분 (원래 설정). 입력 중이거나 창이 열려 있으면 멈춤
+function startClock() {
+  setInterval(() => {
+    const busy = autoPaused || !!document.querySelector('.overlay.open');
+    document.getElementById('hudDate').classList.toggle('paused', state.speed>0 && busy);
+    if (state.speed<=0 || busy) return;
+    state.monthPct += 200*state.speed/300000*100;
+    if (state.monthPct>=100) advanceMonth(true);
+    else document.getElementById('monthBarFill').style.width = state.monthPct+'%';
+  }, 200);
+}
+
+function openGoty(y) {
+  const real = HIST_RAW.filter(r=>r[0]===y).map(r=>({ title:r[2], studio:r[4], score:r[7], isP:false }));
+  const mine = state.archive.filter(a=>a.year===y).map(a=>({ title:a.title, studio:companyName(), score:Math.round(a.result.avg), isP:true }));
+  const top = [...mine, ...real].sort((a,b)=>b.score-a.score).slice(0,5);
+  if (!top.length) return;
+  document.getElementById('gotyTitle').textContent = `🏆 ${y} 올해의 게임(GOTY) 시상식`;
+  if (top[0].isP) {
+    state.cash += 50000; state.fans += 8000; unlock('goty');
+    document.getElementById('gotyDesc').textContent = `축하합니다! 『${top[0].title}』 작품이 실제 명작들을 제치고 GOTY를 수상했습니다! (+$50,000)`;
+    playSfx('win');
+  } else {
+    document.getElementById('gotyDesc').textContent = `${y}년의 GOTY는 ${top[0].studio}의 『${top[0].title}』 (${top[0].score}점) 입니다.`;
+  }
+  document.getElementById('gotyList').innerHTML = top.map((x,i)=>`
+    <div style="display:flex;justify-content:space-between;font-size:14px;${x.isP?'color:var(--brand);font-weight:800;':''}">
+      <span>${i+1}위 · 『${esc(x.title)}』 <small style="color:var(--muted);">(${esc(x.studio)})</small></span>
+      <span class="num">${x.score}점</span>
+    </div>`).join('');
+  document.getElementById('gotyModal').classList.add('open');
+}
+
+/* =====================================================================
+   4. ERA-AUTHENTIC PHYSICAL PACKAGING & CINEMATIC KEY-ART PAINTER
+   ===================================================================== */
+function resolveCaseEra(year, override) {
+  if (override && override !== 'auto') return override;
+  if (year <= 1986) return 'arcade80';
+  if (year <= 1994) return 'cart16';
+  if (year <= 2001) return 'cd95';
+  if (year <= 2012) return 'dvd02';
+  return 'modern';
+}
+
+function drawRidge(ctx, x, y, w, h, seed, col, jagged = 1) {
+  const r = rng(seed);
+  ctx.fillStyle = col;
+  ctx.beginPath(); ctx.moveTo(x, y + h);
+  const steps = 14;
+  for (let i=0; i<=steps; i++) {
+    const px = x + (w * i / steps);
+    const py = y + h * (0.28 + Math.sin(i*0.75 + r()*1.2)*0.16*jagged + (r()-0.5)*0.22*jagged);
+    ctx.lineTo(px, py);
+  }
+  ctx.lineTo(x + w, y + h); ctx.closePath(); ctx.fill();
+}
+
+const EMBLEM={
+action:'M50 2L61 18V62H78V73H56V88H63V98H37V88H44V73H22V62H39V18Z',
+rpg:'M50 4L90 17V48Q87 80 50 97Q13 80 10 48V17ZM50 22L58 42L78 44L62 57L68 78L50 66L32 78L38 57L22 44L42 42Z',
+adventure:'M50 2L62 38L98 50L62 62L50 98L38 62L2 50L38 38Z',
+shooter:'M50 10a40 40 0 1 0 .1 0ZM50 22a28 28 0 1 1-.1 0ZM46 0h8v38h-8ZM46 62h8v38h-8ZM0 46h38v8H0ZM62 46h38v8H62Z',
+horror:'M50 6C24 6 10 25 10 46c0 14 8 23 18 28v20h10V82h8v12h8V82h8v12h10V74c10-5 18-14 18-28C90 25 76 6 50 6ZM31 37a10 10 0 1 0 .1 0ZM69 37a10 10 0 1 0 .1 0ZM50 56l-7 13h14Z',
+scifi:'M50 2C68 18 70 42 66 66L82 82V96L60 84H40L18 96V82L34 66C30 42 32 18 50 2ZM50 28a10 10 0 1 0 .1 0Z',
+racing:'M18 42L28 18H72L82 42L96 52V78H84V92H68V78H32V92H16V78H4V52ZM33 27L27 43H73L67 27ZM20 55a7 7 0 1 0 .1 0ZM80 55a7 7 0 1 0 .1 0Z',
+sim:'M50 2C90 24 94 68 54 82V98H46V82C6 68 10 24 50 2Z',
+strategy:'M8 22L30 46L50 8L70 46L92 22L82 76H18ZM18 83H82V95H18Z',
+fighting:'M16 34q0-14 14-12q4-12 18-8q10-8 18 4q18-4 18 14v26q0 20-20 27v13H32V83Q16 74 16 56Z',
+puzzle:'M27 10H73L96 38L50 94L4 38Z',
+sports:'M26 6H74V14H94Q94 45 70 50Q66 61 55 64V78H70V94H30V78H45V64Q34 61 30 50Q6 45 6 14H26ZM15 23q2 13 13 17V23ZM85 23H72v17q11-4 13-17Z'};
+function drawArt(ctx,ax,ay,aw,ah,gid,seed,yr){
+  const k=yr<1992?7:1, c=document.createElement('canvas'); c.width=Math.ceil(aw/k); c.height=Math.ceil(ah/k);
+  const x=c.getContext('2d'); x.scale(1/k,1/k);
+  const [d,m,l]=getGenre(gid).pal, r=rng(seed), cx=aw/2, cy=ah*0.38;
+  const grad=(a,b,cols)=>{const g=x.createLinearGradient(0,a,0,b); cols.forEach((v,i)=>g.addColorStop(i/(cols.length-1),v)); return g;};
+  const fill=(st,y,h)=>{x.fillStyle=st; x.fillRect(0,y,aw,h);};
+  fill(grad(0,ah,[d,m,d]),0,ah);
+  x.save(); x.translate(cx,cy); x.rotate(r()*6); x.fillStyle=l; x.globalAlpha=yr<2005?0.25:0.08;
+  const n=9+Math.floor(r()*9);
+  for(let i=0;i<n;i++){x.rotate(6.2832/n); x.beginPath(); x.moveTo(0,0); x.lineTo(ah,-ah*0.1); x.lineTo(ah,ah*0.1); x.fill();}
+  x.restore();
+  const h=x.createRadialGradient(cx,cy,10,cx,cy,aw*0.65); h.addColorStop(0,l); h.addColorStop(0.4,m); h.addColorStop(1,'transparent');
+  x.globalAlpha=0.8; fill(h,0,ah); x.globalAlpha=1;
+  if(yr<2005){
+    fill(d,ah*0.68,ah*0.32); x.strokeStyle=m; x.lineWidth=k>1?7:3; x.beginPath();
+    for(let i=-7;i<=7;i++){x.moveTo(cx+i*20,ah*0.68); x.lineTo(cx+i*120,ah);}
+    for(let j=0;j<7;j++){const y=ah*0.68+j*j*6; x.moveTo(0,y); x.lineTo(aw,y);}
+    x.stroke();
+  }
+  x.fillStyle=l; for(let i=0;i<70;i++){const q=(k>1?7:2)+r()*5; x.globalAlpha=0.2+r()*0.7; x.fillRect(r()*aw,r()*ah*0.7,q,q);} x.globalAlpha=1;
+  const p=new Path2D(EMBLEM[gid]||EMBLEM.action), sz=aw*0.0068;
+  x.save(); x.translate(cx,cy); x.rotate((r()-0.5)*0.35); x.scale(sz,sz); x.translate(-50,-50);
+  for(let i=10;i>0;i--){x.save(); x.translate(i*0.7,i*0.9); x.fillStyle=i>2?d:'#000'; x.fill(p,'evenodd'); x.restore();}
+  x.shadowColor=l; x.shadowBlur=45; x.fillStyle=grad(0,100,['#fff',l,m,'#fff',m]); x.fill(p,'evenodd');
+  x.shadowBlur=0; x.lineWidth=1.8; x.strokeStyle='#fff'; x.stroke(p); x.restore();
+  fill(grad(ah*0.55,ah,['rgba(0,0,0,0)','rgba(0,0,0,.93)']),ah*0.55,ah*0.45);
+  ctx.imageSmoothingEnabled=k===1; ctx.drawImage(c,ax,ay,aw,ah); ctx.imageSmoothingEnabled=true;
+}
+function drawCinematicScene(ctx, ax, ay, aw, ah, genreId, synopsis, seed) {
+  const r = rng(seed);
+  const isCyber = /사이버|네온|도시|미래|디스토피아|인공지능|ai/i.test(synopsis || '');
+  const scene = isCyber ? 'cyber' : genreId;
+
+  ctx.save();
+  ctx.beginPath(); ctx.rect(ax, ay, aw, ah); ctx.clip();
+
+  if (scene === 'cyber') {
+    const g = ctx.createLinearGradient(ax, ay, ax, ay+ah);
+    g.addColorStop(0, '#020617'); g.addColorStop(0.55, '#1E1B4B'); g.addColorStop(1, '#4C1D95');
+    ctx.fillStyle = g; ctx.fillRect(ax, ay, aw, ah);
+    // Neon sky glow
+    const rad = ctx.createRadialGradient(ax+aw*0.5, ay+ah*0.58, 10, ax+aw*0.5, ay+ah*0.58, aw*0.65);
+    rad.addColorStop(0, 'rgba(236,72,153,0.45)'); rad.addColorStop(0.5, 'rgba(14,165,233,0.22)'); rad.addColorStop(1, 'transparent');
+    ctx.fillStyle = rad; ctx.fillRect(ax, ay, aw, ah);
+    // Skyscrapers
+    for (let i=0; i<16; i++) {
+      const bw = 24 + r()*42, bh = 120 + r()*240, bx = ax + (i*aw/14) - 18;
+      ctx.fillStyle = i%2===0 ? '#0F172A' : '#111827';
+      ctx.fillRect(bx, ay+ah*0.66-bh, bw, bh);
+      // Neon strip
+      ctx.fillStyle = i%3===0 ? '#EC4899' : '#22D3EE';
+      ctx.fillRect(bx+bw*0.2, ay+ah*0.66-bh+18, 3, bh*0.45);
+      // Wet asphalt reflection
+      ctx.globalAlpha = 0.28;
+      ctx.fillRect(bx+bw*0.2, ay+ah*0.66, 6, ah*0.34);
+      ctx.globalAlpha = 1;
+    }
+    // Rain streaks
+    ctx.strokeStyle = 'rgba(224,242,254,0.26)'; ctx.lineWidth = 1;
+    for (let i=0; i<65; i++) {
+      const rx = ax + r()*aw, ry = ay + r()*ah;
+      ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx-8, ry+22); ctx.stroke();
+    }
+  } else if (scene === 'scifi') {
+    const g = ctx.createLinearGradient(ax, ay, ax, ay+ah);
+    g.addColorStop(0, '#020617'); g.addColorStop(0.7, '#0C4A6E'); g.addColorStop(1, '#0F172A');
+    ctx.fillStyle = g; ctx.fillRect(ax, ay, aw, ah);
+    // Stars
+    ctx.fillStyle = '#FFFFFF';
+    for (let i=0; i<80; i++) { ctx.globalAlpha = 0.3+r()*0.7; ctx.fillRect(ax+r()*aw, ay+r()*ah*0.8, 1.8, 1.8); }
+    ctx.globalAlpha = 1;
+    // Giant ringed planet
+    const px = ax+aw*0.58, py = ay+ah*0.42;
+    const pr = ctx.createRadialGradient(px-35, py-35, 18, px, py, 130);
+    pr.addColorStop(0, '#7DD3FC'); pr.addColorStop(0.6, '#0284C7'); pr.addColorStop(1, '#082F49');
+    ctx.fillStyle = pr; ctx.beginPath(); ctx.arc(px, py, 125, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = 'rgba(186,230,253,0.65)'; ctx.lineWidth = 8;
+    ctx.beginPath(); ctx.ellipse(px, py, 215, 42, -0.24, 0, Math.PI*2); ctx.stroke();
+    // Horizon ship silhouette + ion flare
+    ctx.fillStyle = '#020617';
+    ctx.beginPath(); ctx.moveTo(ax+aw*0.2, ay+ah*0.72); ctx.lineTo(ax+aw*0.48, ay+ah*0.64); ctx.lineTo(ax+aw*0.28, ay+ah*0.78); ctx.closePath(); ctx.fill();
+    const fl = ctx.createRadialGradient(ax+aw*0.2, ay+ah*0.72, 2, ax+aw*0.2, ay+ah*0.72, 48);
+    fl.addColorStop(0, '#FFFFFF'); fl.addColorStop(0.3, '#38BDF8'); fl.addColorStop(1, 'transparent');
+    ctx.fillStyle = fl; ctx.fillRect(ax+aw*0.08, ay+ah*0.58, 120, 120);
+  } else if (scene === 'horror') {
+    const g = ctx.createLinearGradient(ax, ay, ax, ay+ah);
+    g.addColorStop(0, '#09090B'); g.addColorStop(0.5, '#18181B'); g.addColorStop(1, '#09090B');
+    ctx.fillStyle = g; ctx.fillRect(ax, ay, aw, ah);
+    // Perspective corridor
+    ctx.strokeStyle = 'rgba(148,163,184,0.22)'; ctx.lineWidth = 2;
+    ctx.strokeRect(ax+aw*0.32, ay+ah*0.28, aw*0.36, ah*0.44);
+    ctx.beginPath();
+    ctx.moveTo(ax, ay); ctx.lineTo(ax+aw*0.32, ay+ah*0.28);
+    ctx.moveTo(ax+aw, ay); ctx.lineTo(ax+aw*0.68, ay+ah*0.28);
+    ctx.moveTo(ax, ay+ah); ctx.lineTo(ax+aw*0.32, ay+ah*0.72);
+    ctx.moveTo(ax+aw, ay+ah); ctx.lineTo(ax+aw*0.68, ay+ah*0.72);
+    ctx.stroke();
+    // Eerie crimson doorway glow
+    const eg = ctx.createRadialGradient(ax+aw*0.5, ay+ah*0.55, 8, ax+aw*0.5, ay+ah*0.55, 190);
+    eg.addColorStop(0, 'rgba(225,29,72,0.85)'); eg.addColorStop(0.5, 'rgba(136,19,55,0.28)'); eg.addColorStop(1, 'transparent');
+    ctx.fillStyle = eg; ctx.fillRect(ax, ay, aw, ah);
+    // Silhouette figure
+    ctx.fillStyle = '#09090B';
+    ctx.beginPath(); ctx.arc(ax+aw*0.5, ay+ah*0.46, 16, 0, Math.PI*2); ctx.fill();
+    ctx.fillRect(ax+aw*0.46, ay+ah*0.49, aw*0.08, ah*0.24);
+  } else if (scene === 'rpg' || scene === 'adventure') {
+    const g = ctx.createLinearGradient(ax, ay, ax, ay+ah);
+    if (scene==='rpg') { g.addColorStop(0,'#1E1B4B'); g.addColorStop(0.55,'#4338CA'); g.addColorStop(1,'#0F172A'); }
+    else { g.addColorStop(0,'#065F46'); g.addColorStop(0.55,'#0D9488'); g.addColorStop(1,'#022C22'); }
+    ctx.fillStyle = g; ctx.fillRect(ax, ay, aw, ah);
+    // Moon / Sun halo
+    const mx = ax+aw*0.52, my = ay+ah*0.32;
+    const mg = ctx.createRadialGradient(mx, my, 12, mx, my, 160);
+    mg.addColorStop(0, '#FEF3C7'); mg.addColorStop(0.35, 'rgba(251,191,36,0.45)'); mg.addColorStop(1, 'transparent');
+    ctx.fillStyle = mg; ctx.fillRect(ax, ay, aw, ah);
+    // Layered mountain ridges
+    drawRidge(ctx, ax, ay+ah*0.32, aw, ah*0.45, seed+1, 'rgba(15,23,42,0.45)', 1.1);
+    drawRidge(ctx, ax, ay+ah*0.46, aw, ah*0.42, seed+2, 'rgba(15,23,42,0.72)', 1.3);
+    // Distant castle spire silhouette
+    ctx.fillStyle = '#0F172A';
+    ctx.fillRect(ax+aw*0.48, ay+ah*0.34, 18, 90);
+    ctx.beginPath(); ctx.moveTo(ax+aw*0.46, ay+ah*0.35); ctx.lineTo(ax+aw*0.57, ay+ah*0.24); ctx.lineTo(ax+aw*0.68, ay+ah*0.35); ctx.fill();
+    // Volumetric sunbeam
+    ctx.fillStyle = 'rgba(254,243,199,0.09)';
+    ctx.beginPath(); ctx.moveTo(mx-20, my); ctx.lineTo(mx+20, my); ctx.lineTo(ax+aw*0.85, ay+ah); ctx.lineTo(ax+aw*0.18, ay+ah); ctx.closePath(); ctx.fill();
+    // Floating embers/magic motes
+    ctx.fillStyle = '#FDE68A';
+    for (let i=0; i<32; i++) { ctx.globalAlpha=0.25+r()*0.6; ctx.beginPath(); ctx.arc(ax+r()*aw, ay+r()*ah, 1.5+r()*2.5, 0, Math.PI*2); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  } else {
+    // Action / Racing / Shooter / General Dramatic Sunset Key Art
+    const g = ctx.createLinearGradient(ax, ay, ax, ay+ah);
+    g.addColorStop(0, '#0F172A'); g.addColorStop(0.5, scene==='racing'?'#BE185D':'#B45309'); g.addColorStop(1, '#1C1917');
+    ctx.fillStyle = g; ctx.fillRect(ax, ay, aw, ah);
+    const sg = ctx.createRadialGradient(ax+aw*0.5, ay+ah*0.54, 18, ax+aw*0.5, ay+ah*0.54, 240);
+    sg.addColorStop(0, '#FEF08A'); sg.addColorStop(0.32, 'rgba(249,115,22,0.55)'); sg.addColorStop(1, 'transparent');
+    ctx.fillStyle = sg; ctx.fillRect(ax, ay, aw, ah);
+    drawRidge(ctx, ax, ay+ah*0.42, aw, ah*0.42, seed+5, 'rgba(15,23,42,0.55)', 1.2);
+    drawRidge(ctx, ax, ay+ah*0.58, aw, ah*0.42, seed+6, '#0F172A', 1.0);
+    // Bokeh sparks
+    ctx.fillStyle = '#FDBA74';
+    for (let i=0; i<28; i++) { ctx.globalAlpha=0.25+r()*0.65; ctx.beginPath(); ctx.arc(ax+r()*aw, ay+r()*ah, 1.5+r()*3.2, 0, Math.PI*2); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  }
+
+  // Soft bottom readability gradient
+  const vig = ctx.createLinearGradient(ax, ay+ah*0.48, ax, ay+ah);
+  vig.addColorStop(0, 'transparent'); vig.addColorStop(1, 'rgba(2,6,23,0.9)');
+  ctx.fillStyle = vig; ctx.fillRect(ax, ay+ah*0.48, aw, ah*0.52);
+
+  // Subtle film grain
+  ctx.fillStyle = 'rgba(255,255,255,0.03)';
+  for (let i=0; i<160; i++) ctx.fillRect(ax+r()*aw, ay+r()*ah, 2, 2);
+  ctx.restore();
+}
+
+function wrapTitle(ctx, text, maxW) {
+  const words = String(text||'').trim().split(/\s+/);
+  const lines = []; let cur = '';
+  for (const w of words) {
+    const t = cur ? `${cur} ${w}` : w;
+    if (ctx.measureText(t).width <= maxW) cur = t;
+    else { if (cur) lines.push(cur); cur = w; }
+  }
+  if (cur) lines.push(cur);
+  return lines.slice(0, 3);
+}
+
+function drawBoxArt(canvas, d, options = {}) {
+  if (!canvas) return;
+  const W = 600, H = 820;
+  canvas.width = W; canvas.height = H;
+  const ctx = canvas.getContext('2d');
+  const yr = d.year || state.year;
+  const era = resolveCaseEra(yr, options.eraOverride || 'auto');
+  const conName = d.platformName || (d.platforms ? getConsole(d.platforms[0]).name : 'PlayStation 5');
+  const conBrand = d.brand || (d.platforms ? getConsole(d.platforms[0]).brand : 'playstation');
+  const gId = d.genre || d.mainGenre || 'action';
+  const gLabel = getGenre(gId).label;
+  const title = (d.title || '게임 제목').trim();
+  const seed = fnv(title + gId + yr);
+
+  // Outer plastic/cardboard shell
+  ctx.fillStyle = era==='arcade80' ? '#1C1917' : era==='modern' ? '#0F172A' : '#1E293B';
+  ctx.fillRect(0, 0, W, H);
+
+  // Inner art bounds
+  let ax = 0, ay = 0, aw = W, ah = H;
+  if (era === 'cd95') {
+    // Left vertical transparent ribbed CD hinge
+    ax = 44; aw = W - 44; ay = 58; ah = H - 58;
+    ctx.fillStyle = '#0F172A'; ctx.fillRect(0,0,44,H);
+    for (let y=0; y<H; y+=10) { ctx.fillStyle = 'rgba(255,255,255,0.09)'; ctx.fillRect(6,y,32,3); }
+    ctx.fillStyle = '#003791'; ctx.fillRect(44,0,W-44,58);
+  } else if (era === 'dvd02' || era === 'modern') {
+    ay = 64; ah = H - 64;
+    const hCol = conBrand==='nintendo' ? '#E60012' : conBrand==='xbox' ? '#107C10' : conBrand==='playstation' ? (yr>=2020?'#F8FAFC':'#003791') : '#0F172A';
+    ctx.fillStyle = hCol; ctx.fillRect(0, 0, W, 64);
+  } else if (era === 'cart16') {
+    ax = 26; aw = W - 52; ay = 72; ah = H - 96;
+    ctx.fillStyle = '#991B1B'; ctx.fillRect(0, 0, W, 72);
+  } else {
+    ax = 24; aw = W - 48; ay = 64; ah = H - 88;
+    ctx.fillStyle = '#92400E'; ctx.fillRect(0, 0, W, 64);
+  }
+
+  // Draw Custom Uploaded Cover OR Cinematic Key Art
+  if (options.customImg) {
+    ctx.save(); ctx.beginPath(); ctx.rect(ax, ay, aw, ah); ctx.clip();
+    const img = options.customImg;
+    const scale = Math.max(aw/img.width, ah/img.height);
+    const dw = img.width*scale, dh = img.height*scale;
+    ctx.drawImage(img, ax+(aw-dw)/2, ay+(ah-dh)/2, dw, dh);
+    const vg = ctx.createLinearGradient(ax, ay+ah*0.5, ax, ay+ah);
+    vg.addColorStop(0,'transparent'); vg.addColorStop(1,'rgba(2,6,23,0.92)');
+    ctx.fillStyle = vg; ctx.fillRect(ax, ay+ah*0.5, aw, ah*0.5);
+    ctx.restore();
+  } else {
+    drawArt(ctx, ax, ay, aw, ah, gId, seed + fnv(d.synopsis||''), yr);
+  }
+
+  // Console banner text
+  ctx.fillStyle = (era==='modern' && conBrand==='playstation' && yr>=2020) ? '#0F172A' : '#FFFFFF';
+  ctx.font = '900 24px Pretendard, sans-serif';
+  ctx.fillText(conName.toUpperCase(), era==='cd95'?62:26, era==='cart16'?46:42);
+
+  // Score Seal
+  if (typeof options.score === 'number') {
+    const sx = W - 66, sy = ay + 58;
+    ctx.fillStyle = options.score>=90 ? '#D97706' : options.score>=80 ? '#059669' : '#4F46E5';
+    ctx.beginPath(); ctx.arc(sx, sy, 36, 0, Math.PI*2); ctx.fill();
+    ctx.strokeStyle = '#FFFFFF'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#FFFFFF'; ctx.textAlign = 'center';
+    ctx.font = '900 25px Pretendard, sans-serif'; ctx.fillText(Math.round(options.score), sx, sy+6);
+    ctx.font = '700 10px Pretendard, sans-serif'; ctx.fillText('SCORE', sx, sy+22);
+    ctx.textAlign = 'left';
+  }
+
+  // Title & Metadata
+  const tx = ax + 30;
+  ctx.fillStyle = '#FCD34D'; ctx.font = '800 15px Pretendard, sans-serif';
+  ctx.fillText(`${gLabel}  ·  ${yr}.${String(d.month||state.month).padStart(2,'0')}`, tx, H - 154);
+
+  ctx.fillStyle = '#FFFFFF';
+  const fSize = title.length > 15 ? 38 : 46;
+  ctx.font = `900 ${fSize}px Pretendard, sans-serif`;
+  ctx.shadowColor = 'rgba(0,0,0,0.65)'; ctx.shadowBlur = 12;
+  const lines = wrapTitle(ctx, title, aw - 60);
+  lines.forEach((ln, i) => ctx.fillText(ln, tx, H - 104 + i*(fSize+4)));
+  ctx.shadowBlur = 0;
+
+  // Billing footer
+  ctx.fillStyle = 'rgba(255,255,255,0.78)'; ctx.font = '700 13px Pretendard, sans-serif';
+  const foot = d.studioName ? `PUBLISHED BY ${d.studioName.toUpperCase()}` : `${companyName().toUpperCase()}  |  ${getEquippedEng().name.toUpperCase()}`;
+  ctx.fillText(foot, tx, H - 28);
+
+  // Diagonal cellophane glass glare for CD/DVD/Modern cases
+  if (era === 'cd95' || era === 'dvd02' || era === 'modern') {
+    const gl = ctx.createLinearGradient(0, 0, W*0.7, H*0.6);
+    gl.addColorStop(0, 'rgba(255,255,255,0.16)'); gl.addColorStop(0.28, 'rgba(255,255,255,0.03)'); gl.addColorStop(0.32, 'transparent');
+    ctx.fillStyle = gl; ctx.fillRect(0, 0, W, H);
+  }
+}
+
+function downloadPng(d, scoreOpt = null) {
+  const cv = document.createElement('canvas');
+  drawBoxArt(cv, d, { eraOverride: state.caseEraOverride, customImg: customCoverImg, score: scoreOpt });
+  const a = document.createElement('a');
+  a.download = `${(d.title||'poster').replace(/[\\/:*?"<>|]/g,'_')}_boxart.png`;
+  a.href = cv.toDataURL('image/png');
+  document.body.appendChild(a); a.click(); a.remove();
+  toast('600×820 패키지 PNG가 저장되었습니다!', 'good');
+}
+
+/* =====================================================================
+   5. RENDERERS
+   ===================================================================== */
+function updateHud() {
+  document.getElementById('btnCompany').textContent = `🏢 ${companyName()}`;
+  document.getElementById('hudDate').textContent = `${state.year}년 ${state.month}월`;
+  document.getElementById('hudCash').textContent = fmtShort(state.cash);
+  document.getElementById('hudFans').textContent = `팬 ${state.fans.toLocaleString('ko-KR')}`;
+  document.getElementById('hudTier').textContent = getTier();
+  document.getElementById('cntChart').textContent = releasedHistGames().length + state.archive.length;
+  document.getElementById('cntOwned').textContent = ownedStudiosCount();
+  document.getElementById('cntArc').textContent = state.archive.length;
+  document.getElementById('btnSound').textContent = state.soundOn ? '🔊' : '🔇';
+}
+
+function renderCreate() {
+  const d = state.draft;
+  document.getElementById('trendBadge').textContent = `유행: ${trendGenre().label}`;
+  document.getElementById('synLen').textContent = `${(d.synopsis||'').length}자`;
+
+  // Owned IP selector
+  const ips = getOwnedIPs();
+  document.getElementById('ipRow').style.display = ips.length ? 'block' : 'none';
+  if (ips.length) {
+    document.getElementById('selIP').innerHTML = `<option value="">오리지널 신작</option>` +
+      ips.map(x=>`<option value="${esc(x.name)}" ${d.ipName===x.name?'selected':''}>${esc(x.label)}</option>`).join('');
+  }
+
+  // Fixed-proportion Genre Grid
+  document.getElementById('genreGrid').innerHTML = GENRES.map(g => {
+    const cls = d.mainGenre===g.id ? 'is-main' : d.subGenre===g.id ? 'is-sub' : '';
+    return `<button type="button" class="genre-btn ${cls}" data-g="${g.id}"><span class="ico">${g.ico}</span><span>${g.label}</span></button>`;
+  }).join('');
+  document.querySelectorAll('[data-g]').forEach(b=>b.addEventListener('click',()=>{
+    const id = b.dataset.g;
+    if (d.mainGenre===id) { d.mainGenre = d.subGenre || id; d.subGenre=''; }
+    else if (d.subGenre===id) d.subGenre='';
+    else if (!d.mainGenre) d.mainGenre=id;
+    else d.subGenre=id;
+    playSfx('click'); renderCreate();
+  }));
+
+  // Consoles
+  refreshMarket(state.year);
+  const live = c => c.start<=state.year && c.end>=state.year;
+  // 단종된 기기가 선택된 채 남지 않게 정리
+  d.platforms = d.platforms.filter(id=>live(getConsole(id)));
+  if (!d.platforms.length) d.platforms = [CONSOLES.filter(live).sort((a,b)=>b.base-a.base)[0].id];
+  const status = c => live(c) ? 0 : c.start>state.year ? 1 : 2;   // 판매 중 → 미출시 → 단종
+  const cons = state.showAllCons ? CONSOLES : CONSOLES.filter(live);
+  document.getElementById('consoleGrid').innerHTML = cons.slice().sort((a,b)=>CAT_ORDER[a.cat]-CAT_ORDER[b.cat]||status(a)-status(b)||b.share-a.share||a.start-b.start).map(c => {
+    const sel = d.platforms.includes(c.id), ok = c.start<=state.year && c.end>=state.year;
+    return `<button type="button" class="con-btn ${sel?'selected':''} ${!ok?'retired':''}" ${!ok?'disabled':''} data-c="${c.id}">
+      <div style="display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:800;color:var(--ink);">
+        <span style="display:inline-flex;align-items:center;gap:5px;"><i class="dot" style="background:${BRAND_COLORS[c.brand]}"></i>${c.name}</span>
+        <span>${c.gen}세대</span>
+      </div>
+      <div style="font-size:13px;color:var(--muted);">${c.start} · ${fmtCash(c.cost)}</div>
+      <div style="font-size:13.5px;font-weight:700;color:#8AB8FF;">${!ok?(c.start>state.year?`미출시 · ${c.start}년 출시`:'단종'):c.cat==='아케이드'?'아케이드':c.cat+' 점유율 '+c.share+'%'}</div>
+    </button>`;
+  }).join('');
+  document.querySelectorAll('[data-c]').forEach(b=>b.addEventListener('click',()=>{
+    const id = b.dataset.c, i = d.platforms.indexOf(id);
+    if (i>=0) { if (d.platforms.length===1) return; d.platforms.splice(i,1); }
+    else d.platforms.push(id);
+    playSfx('click'); renderCreate();
+  }));
+
+  // Engines
+  const s = getEngStats();
+  document.getElementById('selEngine').innerHTML =
+    `<option value="custom" ${state.equippedEngine==='custom'?'selected':''}>${esc(state.engine.name)} ${s.ver} (자체 엔진)</option>` +
+    state.ownedCommercial.map(id=>{ const e=COMMERCIAL_ENGINES.find(x=>x.id===id); return e?`<option value="${e.id}" ${state.equippedEngine===e.id?'selected':''}>${e.name} (상용)</option>`:''; }).join('');
+
+  // Creators with 50% discount if studio owned
+  ['director','artist','composer'].forEach(role => {
+    const el = document.getElementById(role==='director'?'selDir':role==='artist'?'selArt':'selCmp');
+    const list = allCreators().filter(c=>c.role===role && c.debut<=state.year && isHired(c.id));
+    if (!list.some(c=>c.id===d.collab[role])) d.collab[role]='';
+    el.innerHTML = `<option value="">혼자 제작 ($0)</option>` + list.map(c=>{
+      const own = getStudioOwn(c.studioId);
+      const fee = own===100 ? Math.round(c.fee*0.5) : own===30 ? Math.round(c.fee*0.8) : c.fee;
+      const tag = own===100 ? ' [자회사 50%↓]' : own===30 ? ' [지분 20%↓]' : '';
+      return `<option value="${c.id}" ${d.collab[role]===c.id?'selected':''}>${esc(c.name)} · ${c.boost} (${fmtCash(fee)})${tag}</option>`;
+    }).join('');
+  });
+
+  renderHire();
+
+  // Live Poster
+  drawBoxArt(document.getElementById('livePoster'), d, { eraOverride: state.caseEraOverride, customImg: customCoverImg });
+  document.getElementById('btnClearCover').style.display = customCoverImg ? 'inline-flex' : 'none';
+
+  const mc = getConsole(d.platforms[0]), eng = getEquippedEng();
+  document.getElementById('indCon').textContent = mc.gfx <= eng.gfxCap+8 ? '찰떡' : '병목 주의';
+  document.getElementById('indEng').textContent = mc.gen <= eng.maxGen ? '최적' : '업글 권장';
+  document.getElementById('indMkt').textContent = trendGenre().id===d.mainGenre ? '유행 적중' : '보통';
+
+  const dev = calcDevCost(), ad = adOf(d.ad), total = dev + adCost(ad);
+  document.getElementById('adGrid').innerHTML = ADS.map(a=>{
+    const sel = ad.id===a.id, cost = adCost(a), poor = !sel && a.cost>0 && state.cash < dev+cost;
+    return `<button type="button" class="con-btn ${sel?'selected':''} ${poor?'retired':''}" data-ad="${a.id}" ${poor?'disabled':''}>
+      <b style="color:var(--ink);">${a.ico} ${a.label(state.year)}</b>
+      <span style="font-size:13px;color:var(--muted);">${cost?fmtCash(cost):'$0'}${poor?' · 자금 부족':''}</span>
+      <span style="font-size:13px;font-weight:700;color:#8AB8FF;">${a.cost?`초반 판매: 60점 ×${adEffect(a,60).toFixed(1)} · 90점 ×${adEffect(a,90).toFixed(1)}`:'평점만으로 승부'}</span>
+    </button>`;
+  }).join('');
+  document.querySelectorAll('[data-ad]').forEach(b=>b.addEventListener('click',()=>{ d.ad=b.dataset.ad; playSfx('click'); saveState(); renderCreate(); }));
+
+  document.getElementById('lblCost').textContent = fmtCash(total);
+  document.getElementById('lblCost').style.color = state.cash<total ? 'var(--rose)' : 'var(--ink)';
+  document.getElementById('lblCostSub').textContent = `(개발 ${fmtCash(dev)} + 광고 ${fmtCash(total-dev)})`;
+  document.getElementById('btnLaunch').textContent = `🚀 출시하기 ${fmtShort(total)}`;
+}
+
+function calcDevCost() {
+  const d = state.draft;
+  const cc = d.platforms.reduce((a,id)=>a+getConsole(id).cost, 0);
+  const crc = ['director','artist','composer'].reduce((a,r)=>{
+    const c = allCreators().find(x=>x.id===d.collab[r]);
+    if (!c) return a;
+    const own = getStudioOwn(c.studioId);
+    return a + (own===100 ? Math.round(c.fee*0.5) : own===30 ? Math.round(c.fee*0.8) : c.fee);
+  }, 0);
+  return cc + crc;
+}
+
+function renderChart() {
+  document.getElementById('chartDateBadge').textContent = `${state.year}년 ${state.month}월`;
+  const hist = releasedHistGames();
+  const mine = state.archive.map(myRow);
+
+  if (compSel===null || (compSel!=='market' && !state.archive.some(a=>a.id===compSel))) compSel = null;
+  const selId = compSel ?? (state.archive[0]?.id || 'market');
+  const g = state.archive.find(a=>a.id===selId);
+  document.getElementById('selComp').innerHTML = `<option value="market">이번 달 전체 판매 차트</option>` +
+    state.archive.map(a=>`<option value="${a.id}" ${a.id===selId?'selected':''}>내 작품 『${esc(a.title)}』 (${a.year}.${a.month}) 동시기 경쟁</option>`).join('');
+  document.querySelectorAll('[data-sort]').forEach(b=>b.classList.toggle('btn-brand', b.dataset.sort===compSort));
+
+  const list = g ? rivalsOf(g) : marketRows();
+  const key = compSort==='score' ? 'score' : g ? 'sales' : 'monthly';
+  document.getElementById('compSub').textContent = g
+    ? '출시 3개월 전 ~ 5개월 뒤에 나온 게임들과 비교합니다(작품이 적은 시기엔 직전 인기작 포함). 달이 지날 때마다 순위가 바뀝니다.'
+    : '지금 시장에서 팔리는 게임 TOP 10 (출시 2년 이내)';
+  const me = g && list.find(x=>x.ref===g);
+  document.getElementById('compSummary').innerHTML = me ? `<div class="comp-sum">
+    <div class="rm-tile"><small>누적 판매 순위</small><b class="num big">${rankOf(list,me,'sales')}위 <small>/ ${list.length}</small></b></div>
+    <div class="rm-tile"><small>평가 순위</small><b class="num big">${rankOf(list,me,'score')}위 <small>/ ${list.length}</small></b></div></div>` : '';
+  const t = rankTable(list, key, g ? 100 : 10);
+  document.getElementById('tblComp').innerHTML = t.html;
+  document.querySelectorAll('#tblComp [data-row]').forEach(tr=>tr.addEventListener('click',()=>{ const x=t.shown[Number(tr.dataset.row)]; x.isP ? openReport(x.ref,false) : openRivalModal(x); }));
+  renderReAd(g);
+
+  const goty = [...mine.filter(a=>a.year===state.year), ...hist.filter(h=>h.year===state.year)].sort((a,b)=>b.score-a.score).slice(0,5);
+  document.getElementById('tblGoty').innerHTML =
+    `<thead><tr><th>순위</th><th>작품명</th><th>제작사</th><th>평점</th></tr></thead><tbody>` +
+    (goty.length ? goty.map((x,i)=>`<tr class="${x.isP?'is-player':''}"><td>${i+1}위</td><td>${esc(x.title)}</td><td>${esc(x.studioName)}</td><td class="num">${x.score}점</td></tr>`).join('')
+      : `<tr><td colspan="4" style="text-align:center;color:var(--muted);">올해 출시작 대기 중...</td></tr>`) + `</tbody>`;
+
+  const q = (document.getElementById('histSearch').value||'').trim().toLowerCase();
+  const rows = [...hist].reverse().filter(h=>!q || h.title.toLowerCase().includes(q) || h.studioName.toLowerCase().includes(q)).slice(0,600);
+  document.getElementById('tblHist').innerHTML =
+    `<thead><tr><th>출시</th><th>작품명</th><th>제작사</th><th>장르</th><th>플랫폼</th><th>평점</th><th>판매량</th></tr></thead><tbody>` +
+    rows.map((h,i)=>`<tr class="clickable" data-hr="${i}">
+      <td class="num">${h.year}.${String(h.month).padStart(2,'0')}</td>
+      <td><b>${esc(h.title)}</b> ${getStudioOwn(h.studioId)===100?'<span class="badge b-ok">자회사 출시</span>':''}</td>
+      <td>${esc(h.studioName)}</td><td>${getGenre(h.genre).label}</td><td>${esc(h.platform)}</td>
+      <td class="num">${h.score}</td><td class="num">${fmtUnits(h.sales)}</td></tr>`).join('') + `</tbody>`;
+  document.querySelectorAll('[data-hr]').forEach(tr=>tr.addEventListener('click',()=>openRivalModal(rows[Number(tr.dataset.hr)])));
+}
+
+function openRivalModal(item) {
+  document.getElementById('rmTitle').textContent = `『${item.title}』 (${item.year}.${item.month})`;
+  const tile = (k,v,big) => `<div class="rm-tile"><small>${k}</small><b class="num${big?' big':''}">${v}</b></div>`;
+  document.getElementById('rmMeta').innerHTML = `<div class="rm-grid">
+    ${tile('평점', item.score+'점', true)}${tile('판매량', fmtUnits(item.sales), true)}
+    ${tile('제작사', esc(item.studioName))}${tile('플랫폼', esc(item.platform))}
+    ${tile('장르', getGenre(item.genre).label)}${tile('출시', item.year+'년 '+item.month+'월')}
+  </div>`;
+  document.getElementById('rivalModal').classList.add('open');
+}
+
+function renderMA() {
+  const owned = STUDIOS.filter(s=>getStudioOwn(s.id)===100);
+  const ipCnt = owned.reduce((a,s)=>a+s.ips.length, 0);
+  let monthly = 0, assetVal = 0;
+  STUDIOS.forEach(s => {
+    const o = getStudioOwn(s.id);
+    if (o===100) { monthly += getStudioMonthly(s); assetVal += getStudioVal(s); }
+    else if (o===30) { monthly += Math.round(getStudioMonthly(s)*0.3); assetVal += Math.round(getStudioVal(s)*0.3); }
+  });
+  document.getElementById('maKpis').innerHTML = [
+    { l:'보유 자회사 (100%)', v:`${owned.length}곳` },
+    { l:'확보한 공식 IP', v:`${ipCnt}개` },
+    { l:'월간 자회사/배당 수익', v:`+${fmtCash(monthly)}` },
+    { l:'그룹 총 지분 가치', v:fmtCash(assetVal) }
+  ].map(k=>`<div class="kpi-card"><div class="kpi-l">${k.l}</div><div class="kpi-v num">${k.v}</div></div>`).join('');
+
+  const avail = STUDIOS.filter(s => s.year <= state.year).filter(s => {
+    const o = getStudioOwn(s.id), val = getStudioVal(s);
+    if (state.maFilter==='affordable') return o < 100 && state.cash >= Math.round(val*0.3);
+    if (state.maFilter==='discount') return o < 100 && state.studioDisc[s.id];
+    if (state.maFilter==='owned') return o > 0;
+    return true;
+  });
+
+  document.getElementById('studioGrid').innerHTML = avail.map(s => {
+    const o = getStudioOwn(s.id), val = getStudioVal(s), m = getStudioMonthly(s);
+    const stakeCost = Math.round(val * 0.30);
+    const buyoutCost = Math.round(val * (o===30 ? 0.70 : 1));
+    const cls = o===100 ? 'owned' : o===30 ? 'stake' : state.studioDisc[s.id] ? 'discount' : '';
+    return `<div class="studio-card ${cls}">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <b style="font-size:15.5px;color:var(--ink);">${s.name}</b>
+        ${o===100?'<span class="badge b-ok">100% 자회사</span>':o===30?'<span class="badge b-cyan">지분 30%</span>':state.studioDisc[s.id]?'<span class="badge b-warn">할인 -25%</span>':`<span class="badge">${s.year} 설립</span>`}
+      </div>
+      <div style="font-size:13.5px;color:var(--muted);">${s.hq} · 특기: ${s.spec} · 월 수익 ${fmtCash(m)}</div>
+      <div style="display:flex;gap:5px;flex-wrap:wrap;">${s.ips.map(ip=>`<span class="badge b-brand">${ip}</span>`).join('')}</div>
+      <div style="font-size:13.5px;font-weight:800;color:var(--ink);">기업 가치: <span class="num">${fmtCash(val)}</span></div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:auto;">
+        ${o===0 ? `<button class="btn btn-sm" data-stake="${s.id}" ${state.cash<stakeCost?'disabled':''}>지분 30% (${fmtCash(stakeCost)})</button>` : ''}
+        ${o<100 ? `<button class="btn btn-sm btn-brand" data-buy="${s.id}" ${state.cash<buyoutCost?'disabled':''}>100% 인수 (${fmtCash(buyoutCost)})</button>` : ''}
+        ${o===100 ? `<button class="btn btn-sm btn-ok" data-useip="${s.ips[0]}">IP로 신작</button><button class="btn btn-sm" data-rd="${s.id}" ${state.cash<25000?'disabled':''}>R&amp;D ($25k)</button>` : ''}
+        ${o>0 ? `<button class="btn btn-sm btn-rose" data-sell="${s.id}">매각</button>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+
+  document.querySelectorAll('[data-stake]').forEach(b=>b.addEventListener('click',()=>{
+    const s = STUDIOS.find(x=>x.id===b.dataset.stake), cost = Math.round(getStudioVal(s)*0.3);
+    if (state.cash<cost) return;
+    state.cash -= cost; state.ownership[s.id] = 30; unlock('ma_stake'); playSfx('buy');
+    toast(`${s.name} 지분 30% 투자 완료!`, 'good'); saveState(); renderAll();
+  }));
+  document.querySelectorAll('[data-buy]').forEach(b=>b.addEventListener('click',()=>{
+    const s = STUDIOS.find(x=>x.id===b.dataset.buy), o = getStudioOwn(s.id);
+    const cost = Math.round(getStudioVal(s)*(o===30?0.7:1));
+    if (state.cash<cost) return;
+    state.cash -= cost; state.ownership[s.id] = 100; state.studioDisc[s.id] = false;
+    unlock('ma_1'); if (ownedStudiosCount()>=3) unlock('ma_3');
+    playSfx('win'); toast(`🏢 ${s.name} 100% 완전 인수 완료!`, 'good'); saveState(); renderAll();
+  }));
+  document.querySelectorAll('[data-rd]').forEach(b=>b.addEventListener('click',()=>{
+    const sid = b.dataset.rd; if (state.cash<25000) return;
+    state.cash -= 25000; state.studioBoost[sid] = (state.studioBoost[sid]||1) * 1.18;
+    playSfx('buy'); toast('자회사 R&D 투자 완료! (+18% 수익/가치)', 'good'); saveState(); renderMA();
+  }));
+  document.querySelectorAll('[data-sell]').forEach(b=>b.addEventListener('click',()=>{
+    const s = STUDIOS.find(x=>x.id===b.dataset.sell), o = getStudioOwn(s.id);
+    const ret = Math.round(getStudioVal(s)*(o/100)*0.85);
+    state.cash += ret; state.ownership[s.id] = 0;
+    toast(`${s.name} 매각 완료 (+${fmtCash(ret)})`); saveState(); renderAll();
+  }));
+  document.querySelectorAll('[data-useip]').forEach(b=>b.addEventListener('click',()=>{
+    state.draft.ipName = b.dataset.useip;
+    state.draft.title = b.dataset.useip + ' 신작';
+    document.getElementById('inpTitle').value = state.draft.title;
+    switchTab('create'); toast(`공식 IP 『${b.dataset.useip}』로 신작을 기획합니다!`, 'good');
+  }));
+}
+
+function renderEngine() {
+  const s = getEngStats();
+  const en = document.getElementById('engName'); if (document.activeElement!==en) en.value = state.engine.name;
+  document.getElementById('engTitle').textContent = `${state.engine.name} ${s.ver}`;
+  document.getElementById('engRoyaltyBadge').textContent = `월 로열티 ${fmtCash(s.royalty)}`;
+  document.getElementById('chkEngLic').checked = state.engine.licensing;
+  document.getElementById('engStatsRow').innerHTML = [
+    { l:'그래픽 상한', v:`${s.gfxCap} / 100` },
+    { l:'지원 콘솔 세대', v:`최대 ${s.maxGen}세대` },
+    { l:'버그 감점 방어', v:`-${s.bugDef}점` },
+    { l:'평점 기본 보너스', v:`+${s.audB}점` }
+  ].map(x=>`<div class="kpi-card"><div class="kpi-l">${x.l}</div><div class="kpi-v num">${x.v}</div></div>`).join('');
+
+  document.getElementById('engModGrid').innerHTML = ENGINE_MODULES.map(m => {
+    const lv = state.engine.mods[m.id]||1, max = lv>=5;
+    const cost = Math.round(m.base * Math.pow(m.step, lv-1));
+    return `<div class="mod-card">
+      <div>
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <b style="font-size:15px;color:var(--ink);display:inline-flex;align-items:center;gap:6px;"><span class="ico">${m.ico}</span>${m.name}</b>
+          <span class="badge b-brand">Lv.${lv}/5</span>
+        </div>
+        <p style="font-size:13px;color:var(--ink-2);margin:6px 0 8px;">${m.desc}</p>
+        <span class="badge b-ok">${max?'최고 레벨 달성':m.delta(lv)}</span>
+      </div>
+      <button class="btn ${!max && state.cash>=cost?'btn-ok':''}" ${max||state.cash<cost?'disabled':''} data-up="${m.id}">
+        ${max?'MAX':`업그레이드 (${fmtCash(cost)})`}
+      </button>
+    </div>`;
+  }).join('');
+  document.querySelectorAll('[data-up]').forEach(b=>b.addEventListener('click',()=>{
+    const m = ENGINE_MODULES.find(x=>x.id===b.dataset.up), lv = state.engine.mods[m.id]||1;
+    const cost = Math.round(m.base * Math.pow(m.step, lv-1));
+    if (lv>=5 || state.cash<cost) return;
+    state.cash -= cost; state.engine.mods[m.id] = lv+1;
+    if (lv+1>=5) unlock('eng5');
+    if (getEngStats().royalty>=5000) unlock('lic5k');
+    playSfx('win'); toast(`${m.name} Lv.${lv+1} 업그레이드!`, 'good'); saveState(); renderAll();
+  }));
+
+  document.getElementById('comEngGrid').innerHTML = COMMERCIAL_ENGINES.filter(e=>e.year<=state.year+2).map(e=>{
+    const owned = state.ownedCommercial.includes(e.id), eq = state.equippedEngine===e.id, locked = e.year>state.year;
+    return `<div class="studio-card">
+      <div style="display:flex;justify-content:space-between;"><b>${e.name}</b><span class="badge">${e.year}</span></div>
+      <div style="font-size:13.5px;color:var(--muted);">그래픽 ${e.gfxCap} · 최대 ${e.maxGen}세대 · 평점 +${e.bonus}</div>
+      ${locked?`<span class="badge">${e.year}년 출시</span>`:eq?`<button class="btn btn-sm" disabled>장착 중</button>`:owned?`<button class="btn btn-sm btn-brand" data-eqe="${e.id}">장착</button>`:`<button class="btn btn-sm btn-ok" data-buye="${e.id}" ${state.cash<e.price?'disabled':''}>구매 (${fmtCash(e.price)})</button>`}
+    </div>`;
+  }).join('');
+  document.querySelectorAll('[data-buye]').forEach(b=>b.addEventListener('click',()=>{
+    const e = COMMERCIAL_ENGINES.find(x=>x.id===b.dataset.buye); if (!e||state.cash<e.price) return;
+    state.cash -= e.price; state.ownedCommercial.push(e.id); state.equippedEngine = e.id;
+    playSfx('buy'); toast(`${e.name} 구매 완료!`, 'good'); saveState(); renderAll();
+  }));
+  document.querySelectorAll('[data-eqe]').forEach(b=>b.addEventListener('click',()=>{
+    state.equippedEngine = b.dataset.eqe; playSfx('click'); saveState(); renderAll();
+  }));
+  renderTech();
+}
+
+function renderArchive() {
+  const w = document.getElementById('archiveWrap');
+  if (!state.archive.length) {
+    w.innerHTML = `<div style="text-align:center;padding:30px;color:var(--muted);">아직 출시한 게임이 없습니다. 첫 게임을 출시해 보세요!</div>`;
+  } else {
+    w.innerHTML = `<div class="arc-grid">` + state.archive.map(a=>`
+      <div class="arc-card">
+        <canvas class="arc-cv" id="acv_${a.id}" data-oar="${a.id}"></canvas>
+        <div style="padding:12px;">
+          <div style="display:flex;justify-content:space-between;"><b>${esc(a.title)}</b><span class="badge b-brand num">${Math.round(a.result.avg)}점</span></div>
+          <div style="font-size:13.5px;color:var(--muted);margin-top:3px;">${a.year}.${a.month} · ${fmtUnits(a.sold ?? a.result.totalUnits)}</div>
+          <div style="display:flex;gap:6px;margin-top:8px;">
+            <button class="btn btn-sm" style="flex:1;" data-seq="${a.id}">속편</button>
+            <button class="btn btn-sm btn-brand" data-apng="${a.id}">PNG</button>
+          </div>
+        </div>
+      </div>`).join('') + `</div>`;
+    state.archive.forEach(a=>drawBoxArt(document.getElementById(`acv_${a.id}`), a, { score:a.result.avg }));
+    w.querySelectorAll('[data-oar]').forEach(c=>c.addEventListener('click',()=>{ const a=state.archive.find(x=>x.id===c.dataset.oar); if(a) openReport(a,false); }));
+    w.querySelectorAll('[data-apng]').forEach(b=>b.addEventListener('click',()=>{ const a=state.archive.find(x=>x.id===b.dataset.apng); if(a) downloadPng(a,a.result.avg); }));
+    w.querySelectorAll('[data-seq]').forEach(b=>b.addEventListener('click',()=>{
+      const a=state.archive.find(x=>x.id===b.dataset.seq); if(!a) return;
+      state.draft.title=a.title+' 2'; state.draft.mainGenre=a.mainGenre; state.draft.synopsis=a.synopsis||''; state.draft.ipName=a.title;
+      document.getElementById('inpTitle').value=state.draft.title; document.getElementById('inpSynopsis').value=state.draft.synopsis;
+      switchTab('create'); toast('속편 초안을 불러왔습니다!');
+    }));
+  }
+
+  const done = Object.keys(state.trophies).length;
+  document.getElementById('trophyCnt').textContent = `${done} / ${TROPHIES.length}`;
+  document.getElementById('trophyGrid').innerHTML = TROPHIES.map(t=>{
+    const on = !!state.trophies[t.id];
+    return `<div class="trophy-item ${on?'on':''}"><b>${on?t.icon:'🔒'} ${t.name}</b><div style="font-size:13.5px;color:var(--muted);margin-top:2px;">${t.desc}</div></div>`;
+  }).join('');
+}
+
+function renderAll() {
+  document.querySelectorAll('.spd-btn').forEach(x=>x.classList.toggle('active', Number(x.dataset.spd)===state.speed));
+  document.getElementById('monthBarFill').style.width = (state.monthPct||0)+'%';
+  updateHud();
+  if (currentTab==='create') renderCreate();
+  else if (currentTab==='chart') renderChart();
+  else if (currentTab==='ma') renderMA();
+  else if (currentTab==='engine') renderEngine();
+  else renderArchive();
+  document.getElementById('btnLaunch').style.display = currentTab==='create' ? '' : 'none';
+  document.documentElement.style.setProperty('--dock-h', document.querySelector('.dock').offsetHeight+'px');
+}
+
+function switchTab(t) {
+  currentTab = t;
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.toggle('active', b.dataset.tab===t));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.toggle('active', p.id===`panel-${t}`));
+  playSfx('click'); hideSheet(); renderAll(); window.scrollTo(0,0);
+}
+
+/* =====================================================================
+   6. LAUNCH & REPORT
+   ===================================================================== */
+function launchGame() {
+  const d = state.draft;
+  if (!(d.title||'').trim()) return toast('① 게임 제목을 입력해 주세요!', 'warn');
+  if (!(d.synopsis||'').trim()) return toast('③ 시놉시스를 입력해 주세요!', 'warn');
+  const ad = adOf(d.ad), adFee = adCost(ad), cost = calcDevCost() + adFee;
+  if (state.cash < cost) return toast(`자금이 부족합니다. (필요: ${fmtCash(cost)})`, 'warn');
+  state.cash -= cost;
+
+  const g = getGenre(d.mainGenre), mc = getConsole(d.platforms[0]), eng = getEquippedEng(), es = getEngStats();
+  const syn = d.synopsis;
+  const hasTwist = /하지만|그러나|대신|반전|자정|밤이|배신/.test(syn);
+  const creB = ['director','artist','composer'].reduce((a,r)=>{
+    const c = allCreators().find(x=>x.id===d.collab[r]);
+    return a + (c ? (c.boost===g.label?6:3) : 0);
+  }, 0);
+  const ipB = d.ipName ? 5 : 0;
+  const genPen = mc.gen > eng.maxGen ? Math.min(es.bugDef, (mc.gen - eng.maxGen)*4) : 0;
+  const base = 64 + techBonus() + eng.bonus + creB + ipB + (hasTwist?5:0) + (syn.length>=25?4:0) + (trendGenre().id===g.id?3:0) - genPen;
+  const rg = rng(fnv(d.title+syn+state.year));
+  const quote = (syn.split(/[.!?\n]+/).map(x=>x.trim()).find(x=>x.length>=5) || d.title).slice(0,26);
+
+  const critics = [
+    { name:'Frame Zero', role:'완성도', score:clamp(Math.round(base+(rg()-0.5)*8),30,99) },
+    { name:'Screen & Soul', role:'서사 · 연출', score:clamp(Math.round(base+(hasTwist?5:0)+(rg()-0.5)*9),30,99) },
+    { name:'Silicon Lab', role:'기술 · 엔진', score:clamp(Math.round(base+3-genPen*0.5+(rg()-0.5)*6),28,99) },
+    { name:'Weekend Gamer', role:'대중성', score:clamp(Math.round(base+(d.ipName?4:0)+(rg()-0.5)*8),30,99) },
+    { name:'Midnight Cart', role:'독창성', score:clamp(Math.round(base+(hasTwist?9:-2)+(rg()-0.5)*14),25,99) }
+  ];
+  critics.forEach((c,i) => {
+    const v = c.score>=85?'수작이다':c.score>=70?'무난하다':'아쉽다';
+    c.body = [
+      `${josa(mc.name,'으로/로')} 해 보니 전체 완성도는 ${v}.`,
+      `"${quote}" 대목이 기억에 남는다. ${hasTwist?'반전이 몰입을 끌어올린다.':'반전이 있었다면 더 좋았겠다.'}`,
+      `${eng.name}의 최적화는 ${genPen?'이 기기를 따라가기에 버겁다.':'안정적이다.'}`,
+      `${g.label} 팬의 주말용으로 보면 ${v}.`,
+      hasTwist?'뻔한 길을 피한 시도가 돋보인다.':'익숙한 문법을 벗어나지는 못했다.'
+    ][i];
+  });
+
+  const avg = Math.round(critics.reduce((a,c)=>a+c.score,0)/5*10)/10;
+  const sigma = Math.round(Math.sqrt(critics.reduce((a,c)=>a+Math.pow(c.score-avg,2),0)/5)*10)/10;
+  const arch = avg>=88 && sigma<7 ? '만장일치 명작' : avg>=72 && sigma>=10 ? '컬트 명작' : avg>=78 ? '화제의 히트작' : '무난한 수작';
+
+  const baseM = d.platforms.reduce((a,id)=>a+getConsole(id).base,0) * 14000;
+  const weekly = baseM*0.085;
+  const sim = simulateSales(weekly, avg, ad, d.ipName), noAd = simulateSales(weekly, avg, ADS[0], d.ipName);
+  const sales = sim.sales, totalUnits = sim.total;
+  const price = state.year<1992?22:state.year<2008?36:52;
+  const gross = Math.round(totalUnits * price);
+  const royalty = Math.round(gross * ((mc.royalty + (eng.royalty||0))/100));
+  const net = gross - royalty;
+
+  const entry = {
+    id:'g_'+Date.now(), year:state.year, month:state.month,
+    ...JSON.parse(JSON.stringify(d)),
+    result:{ critics, avg, sigma, archetype:arch, sales, totalUnits, gross, royalty, net, tail:sim.tail, hype:sim.hype, adName:ad.label(state.year), adFee, noAdUnits:noAd.total }
+  };
+  entry.sm=0; entry.sold=0; entry.fm=es.fanMult; sellMonth(entry);
+  state.archive.unshift(entry);
+  d.ad = 'none'; compSel = entry.id;
+
+  unlock('first');
+  if (avg>=90) unlock('s90');
+  if (avg>=72 && sigma>=10) unlock('cult');
+  if (d.ipName) unlock('ma_ip');
+  if (d.platforms.length>=2) unlock('multi');
+  if (state.year>=1990) unlock('era90');
+  if (state.year>=2020) unlock('era20');
+  if (HIST_RAW.some(r=>r[0]===state.year && r[7]>=90 && avg>r[7])) unlock('beat_re');
+
+  advanceMonth();
+  openReport(entry, true);
+}
+
+function openReport(entry, animate) {
+  activeReport = entry; const r = entry.result;
+  document.getElementById('repTitle').textContent = `『${entry.title}』 (${entry.year}.${entry.month})`;
+  document.getElementById('repMeta').textContent = `${companyName()} · ${entry.platforms.map(id=>getConsole(id).name).join(' · ')} · ${getGenre(entry.mainGenre).label}`;
+  document.getElementById('repArch').textContent = r.archetype;
+  const rows = rivalsOf(entry), me = rows.find(x=>x.ref===entry);
+  document.getElementById('repRank').textContent = `누적 판매 ${rankOf(rows,me,'sales')}위 · 평가 ${rankOf(rows,me,'score')}위 (${rows.length}작품)`;
+  const t = rankTable(rows, 'sales', 6);
+  document.getElementById('repComp').innerHTML = t.html;
+  document.getElementById('repAvg').textContent = animate ? '--' : Math.round(r.avg);
+  document.getElementById('repUnits').textContent = fmtUnits(r.totalUnits);
+  const fee = r.adFee||0, extra = r.noAdUnits!=null ? r.totalUnits - r.noAdUnits : 0;
+  document.getElementById('repFin').innerHTML = `
+    ${r.noAdUnits!=null?`<div>평점 효과: <b class="num">×${ratingMult(r.avg).toFixed(2)}</b> <small style="color:var(--muted);">(72점 = ×1)</small></div>`:''}
+    <div>광고: <b>${esc(r.adName||'광고 없이')}</b>${fee?` → <b class="num" style="color:var(--ok);">+${fmtUnits(Math.max(0,extra))}</b>`:''}</div>
+    ${r.hype?'<div style="color:var(--rose);font-weight:800;">⚠️ 과대광고 역풍: 입소문이 빠르게 식습니다.</div>':''}
+    <div>총 매출: <b class="num">${fmtCash(r.gross)}</b></div>
+    <div>로열티: <b class="num" style="color:var(--rose);">-${fmtCash(r.royalty)}</b></div>
+    <div>광고비: <b class="num" style="color:var(--rose);">${fee+(entry.adSpent||0)?'-':''}${fmtCash(fee+(entry.adSpent||0))}</b></div>
+    <div>광고비 뺀 순익: <b class="num" style="color:var(--ok);">${fmtCash(r.net-fee-(entry.adSpent||0))}</b></div>`;
+
+  document.getElementById('repCritics').innerHTML = r.critics.map((c,i)=>`
+    <div class="flip-card ${animate?'':'flipped'}" data-fc="${i}">
+      <div class="flip-inner">
+        <div class="flip-face flip-back"><b>${c.name}</b><small style="opacity:.75;">${c.role}</small><span style="font-size:13.5px;color:#A5B4FC;margin-top:6px;">클릭 공개</span></div>
+        <div class="flip-face flip-front">
+          <div style="display:flex;justify-content:space-between;align-items:center;"><b style="font-size:13px;">${c.name}</b><span class="badge ${c.score>=85?'b-ok':c.score>=70?'b-brand':'b-rose'} num">${c.score}</span></div>
+          <p style="font-size:13.5px;color:var(--ink-2);margin:8px 0 0;line-height:1.5;">${esc(c.body)}</p>
+        </div>
+      </div>
+    </div>`).join('');
+
+  const opened = new Set();
+  const updAvg = () => { const a = Array.from(opened).map(i=>r.critics[i].score); if(a.length) document.getElementById('repAvg').textContent = Math.round(a.reduce((x,y)=>x+y,0)/a.length); };
+  document.querySelectorAll('[data-fc]').forEach(el=>el.addEventListener('click',()=>{ el.classList.add('flipped'); opened.add(Number(el.dataset.fc)); playSfx('flip'); updAvg(); }));
+  document.getElementById('btnFlipAll').onclick = () => { document.querySelectorAll('[data-fc]').forEach((el,i)=>{ el.classList.add('flipped'); opened.add(i); }); updAvg(); playSfx('win'); };
+
+  document.getElementById('reportModal').classList.add('open');
+  const cv = document.getElementById('salesCanvas');
+  cv.width = Math.max(280, cv.parentElement.clientWidth-36); cv.height = 190;
+  const ctx = cv.getContext('2d'), max = Math.max(...r.sales.map(s=>s.units))*1.15;
+  ctx.clearRect(0,0,cv.width,cv.height); ctx.strokeStyle='#4593FC'; ctx.lineWidth=3; ctx.beginPath();
+  r.sales.forEach((s,i)=>{ const x=28+(cv.width-40)*(i/23), y=16+(cv.height-40)*(1-s.units/max); i===0?ctx.moveTo(x,y):ctx.lineTo(x,y); }); ctx.stroke();
+
+  if (animate) {
+    let k=0; const iv = setInterval(()=>{
+      const el = document.querySelector(`[data-fc="${k}"]`);
+      if (el && !el.classList.contains('flipped')) { el.classList.add('flipped'); opened.add(k); updAvg(); playSfx('flip'); }
+      if (++k>=5) { clearInterval(iv); playSfx('win'); }
+    }, 480);
+  }
+}
+
+/* =====================================================================
+   7. EVENTS & BOOT
+   ===================================================================== */
+function bind() {
+  document.getElementById('engName').addEventListener('input',e=>{ const v=e.target.value.replace(/[<>&"]/g,'').trim(); if(v){ state.engine.name=v; saveState(); renderAll(); } });
+  document.querySelectorAll('.tab-btn').forEach(b=>b.addEventListener('click',()=>switchTab(b.dataset.tab)));
+  document.querySelectorAll('.spd-btn').forEach(b=>b.addEventListener('click',()=>{
+    state.speed = Number(b.dataset.spd); saveState(); playSfx('click');
+    document.querySelectorAll('.spd-btn').forEach(x=>x.classList.toggle('active', Number(x.dataset.spd)===state.speed));
+  }));
+  document.getElementById('btnNextMonth').addEventListener('click',()=>{ playSfx('click'); advanceMonth(); });
+  document.getElementById('btnSound').addEventListener('click',()=>{ state.soundOn=!state.soundOn; updateHud(); });
+
+  document.getElementById('inpTitle').addEventListener('input',e=>{ state.draft.title=e.target.value; renderCreate(); });
+  document.getElementById('inpSynopsis').addEventListener('input',e=>{ state.draft.synopsis=e.target.value; renderCreate(); });
+  document.getElementById('selIP').addEventListener('change',e=>{ state.draft.ipName=e.target.value; renderCreate(); });
+  document.getElementById('btnToggleCons').addEventListener('click',()=>{ state.showAllCons=!state.showAllCons; renderCreate(); });
+  document.getElementById('btnGoEng').addEventListener('click',()=>switchTab('engine'));
+  document.getElementById('selEngine').addEventListener('change',e=>{ state.equippedEngine=e.target.value; renderCreate(); });
+  document.getElementById('selCaseEra').addEventListener('change',e=>{ state.caseEraOverride=e.target.value; renderCreate(); });
+  ['selDir','selArt','selCmp'].forEach(id=>{
+    const r = id==='selDir'?'director':id==='selArt'?'artist':'composer';
+    document.getElementById(id).addEventListener('change',e=>{ state.draft.collab[r]=e.target.value; renderCreate(); });
+  });
+
+  document.getElementById('btnExample').addEventListener('click',()=>{
+    const ex = EXAMPLES[Math.floor(Math.random()*EXAMPLES.length)];
+    state.draft.title=ex.title; state.draft.mainGenre=ex.main; state.draft.subGenre=ex.sub; state.draft.synopsis=ex.syn;
+    document.getElementById('inpTitle').value=ex.title; document.getElementById('inpSynopsis').value=ex.syn;
+    playSfx('win'); renderCreate(); toast(`‘${ex.title}’ 예시를 채웠습니다!`);
+  });
+
+  // Custom Cover Image Upload + Drag & Drop
+  const handleImgFile = f => {
+    if (!f) return;
+    const reader = new FileReader();
+    reader.onload = () => { const img = new Image(); img.onload = () => { customCoverImg = img; renderCreate(); toast('커버 이미지가 합성되었습니다!', 'good'); }; img.src = reader.result; };
+    reader.readAsDataURL(f);
+  };
+  document.getElementById('inpCoverImg').addEventListener('change', e=>handleImgFile(e.target.files?.[0]));
+  const dz = document.getElementById('posterDropZone');
+  dz.addEventListener('dragover', e=>{ e.preventDefault(); dz.classList.add('dragover'); });
+  dz.addEventListener('dragleave', ()=>dz.classList.remove('dragover'));
+  dz.addEventListener('drop', e=>{ e.preventDefault(); dz.classList.remove('dragover'); handleImgFile(e.dataTransfer.files?.[0]); });
+  document.getElementById('btnClearCover').addEventListener('click',()=>{ customCoverImg=null; renderCreate(); });
+
+  document.getElementById('btnCopyPrompt').addEventListener('click',()=>{
+    const d = state.draft, mc = getConsole(d.platforms[0]);
+    const promptTxt = `Official ${state.year} video game cover key art for "${d.title||'Untitled'}" on ${mc.name}, ${getGenre(d.mainGenre).label} genre. ${d.synopsis}. Dramatic cinematic lighting, photorealistic detail, rich atmosphere, no text.`;
+    const ta = document.createElement('textarea'); ta.value = promptTxt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast('실사 아트 프롬프트를 복사했습니다!', 'good'); } catch {}
+    ta.remove();
+  });
+
+  document.getElementById('btnDownloadLive').addEventListener('click',()=>downloadPng(state.draft));
+  document.getElementById('btnLaunch').addEventListener('click', launchGame);
+  document.getElementById('btnCloseRep').addEventListener('click',()=>document.getElementById('reportModal').classList.remove('open'));
+  document.getElementById('btnRepPng').addEventListener('click',()=>{ if(activeReport) downloadPng(activeReport, activeReport.result.avg); });
+  document.getElementById('btnCloseRm').addEventListener('click',()=>document.getElementById('rivalModal').classList.remove('open'));
+  document.getElementById('btnCloseGoty').addEventListener('click',()=>document.getElementById('gotyModal').classList.remove('open'));
+  document.getElementById('histSearch').addEventListener('input', renderChart);
+  document.getElementById('msClose').addEventListener('click', hideSheet);
+  document.getElementById('selComp').addEventListener('change', e=>{ compSel=e.target.value; e.target.blur(); renderChart(); });
+  document.querySelectorAll('[data-sort]').forEach(b=>b.addEventListener('click',()=>{ compSort=b.dataset.sort; renderChart(); }));
+  document.getElementById('btnRepComp').addEventListener('click',()=>{ document.getElementById('reportModal').classList.remove('open'); compSel=activeReport.id; compSort='sales'; switchTab('chart'); });
+
+  document.getElementById('btnCompany').addEventListener('click', openCompany);
+  document.getElementById('btnCoCancel').addEventListener('click', closeCompany);
+  document.getElementById('btnCoRandom').addEventListener('click',()=>{
+    const names=['별신호 스튜디오','파도소리 게임즈','새벽항로 소프트','등대 인터랙티브','첫눈 게임즈','노을 픽셀'];
+    const el=document.getElementById('coName'); el.value=names[(names.indexOf(el.value)+1)%names.length];
+  });
+  document.getElementById('coForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    const v=document.getElementById('coName').value.trim(); if(!v) return;
+    state.company=v; closeCompany(); playSfx('win'); saveState(); renderAll(); toast(`🏢 ${v}, 영업 시작!`, 'good');
+  });
+
+  document.querySelectorAll('[data-maf]').forEach(b=>b.addEventListener('click',()=>{
+    state.maFilter = b.dataset.maf;
+    document.querySelectorAll('[data-maf]').forEach(x=>x.classList.toggle('btn-brand', x.dataset.maf===state.maFilter));
+    renderMA();
+  }));
+  document.getElementById('chkEngLic').addEventListener('change',e=>{ state.engine.licensing=e.target.checked; saveState(); renderEngine(); });
+
+  document.getElementById('btnOpenCre').addEventListener('click',()=>document.getElementById('creModal').classList.add('open'));
+  document.getElementById('btnCancelCre').addEventListener('click',()=>document.getElementById('creModal').classList.remove('open'));
+  document.getElementById('creForm').addEventListener('submit',e=>{
+    e.preventDefault();
+    state.customCreators.push({ id:'cc_'+Date.now(), studioId:'', name:document.getElementById('ccName').value.trim(), role:document.getElementById('ccRole').value, debut:state.year, fee:Number(document.getElementById('ccFee').value)||0, boost:document.getElementById('ccSpec').value.trim()||'액션' });
+    e.target.reset(); document.getElementById('creModal').classList.remove('open');
+    saveState(); renderAll(); toast('개발자가 등록되었습니다!', 'good');
+  });
+
+  document.getElementById('btnExport').addEventListener('click',()=>{
+    const blob = new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+    const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='game_dev_studio_backup.json';
+    document.body.appendChild(a); a.click(); a.remove(); toast('백업 JSON 저장 완료!');
+  });
+  document.getElementById('inpImport').addEventListener('change',e=>{
+    const f = e.target.files?.[0]; if(!f) return;
+    const r = new FileReader();
+    r.onload = () => { try { state = {...defaultState(), ...JSON.parse(String(r.result))}; saveState(); document.getElementById('inpTitle').value=state.draft.title||''; document.getElementById('inpSynopsis').value=state.draft.synopsis||''; compSel=null; renderAll(); if(!state.company) openCompany(); toast('복원 완료!','good'); } catch { toast('잘못된 파일입니다.','warn'); } };
+    r.readAsText(f);
+  });
+  document.getElementById('btnAskReset').addEventListener('click',()=>document.getElementById('resetModal').classList.add('open'));
+  document.getElementById('btnNewGame').addEventListener('click',()=>document.getElementById('resetModal').classList.add('open'));
+  document.getElementById('btnClearDraft').addEventListener('click',()=>{
+    state.draft = { ...defaultState().draft, platforms:state.draft.platforms };
+    document.getElementById('inpTitle').value=''; document.getElementById('inpSynopsis').value='';
+    customCoverImg=null; playSfx('click'); saveState(); renderCreate(); toast('기획서를 비웠습니다.');
+  });
+  document.getElementById('btnCancelReset').addEventListener('click',()=>document.getElementById('resetModal').classList.remove('open'));
+  document.getElementById('btnDoReset').addEventListener('click',()=>{
+    state = defaultState(); customCoverImg = null; saveState();
+    document.getElementById('inpTitle').value=''; document.getElementById('inpSynopsis').value='';
+    document.getElementById('resetModal').classList.remove('open'); compSel=null; hideSheet(); document.getElementById('selCaseEra').value='auto'; switchTab('create'); openCompany(); toast('1980년 1월, 새 게임을 시작합니다.');
+  });
+}
+
+
+const isField = el => el.matches('select, textarea, input:not([type=checkbox]):not([type=file])');
+document.addEventListener('focusin', e=>{ if (isField(e.target)) autoPaused = true; });
+document.addEventListener('focusout', e=>{ if (isField(e.target)) autoPaused = false; });
+document.addEventListener('change', e=>{ if (e.target.tagName==='SELECT') e.target.blur(); });   // 선택 후 시간 다시 흐름
+
+window.addEventListener('pagehide', ()=>saveState());
+loadState();
+document.getElementById('inpTitle').value = state.draft.title || '';
+document.getElementById('inpSynopsis').value = state.draft.synopsis || '';
+bind();
+renderAll();
+if (!state.company) openCompany();
+startClock();
+})();
+</script>
+</body>
+</html>
